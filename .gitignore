@@ -1,0 +1,5 @@
+.claude/
+abshir-server/
+*.zip
+Thumbs.db
+.DS_Store

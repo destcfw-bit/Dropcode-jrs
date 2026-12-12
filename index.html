@@ -1,405 +1,622 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#050505"><meta name="description" content="Drop Code — نصنع أنظمة رقمية قوية وسريعة بهوية خاصة."><title>Drop Code — نصنع أنظمة تتحرك مع طموحك</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Tajawal:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-<link rel="icon" type="image/webp" href="/assets/dropcode-mark.webp?v=20261029"><link rel="apple-touch-icon" href="/assets/dropcode-mark.webp?v=20261029">
-<style>
-:root{--bg:#050505;--muted:#9c9ca8;--orange:#ff5b19;--orange2:#ff9b58;--green:#25e792;--line:rgba(255,255,255,.1);--ease:cubic-bezier(.16,1,.3,1)}*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:90px}body{margin:0;background:var(--bg);color:#fff;font-family:Tajawal,sans-serif;overflow-x:hidden}body.lock{overflow:hidden}a{color:inherit;text-decoration:none}button{font:inherit}img{max-width:100%;display:block}::selection{background:var(--orange);color:#080808}
-#particles{position:fixed;inset:0;z-index:-3;width:100%;height:100%;opacity:.65}.noise{position:fixed;inset:0;pointer-events:none;z-index:99;opacity:.025;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.9'/%3E%3C/svg%3E")}.ambient{position:fixed;z-index:-2;border-radius:50%;filter:blur(110px);pointer-events:none}.a1{width:420px;height:420px;background:#ff5b191c;top:-120px;right:-100px}.a2{width:520px;height:520px;background:#3f4bff12;left:-190px;top:35%}
-.loader{position:fixed;inset:0;z-index:1000;background:#030303;display:grid;place-items:center;transition:.65s var(--ease)}.loader.done{opacity:0;visibility:hidden}.load-in{width:min(480px,80vw)}.load-top{display:flex;justify-content:space-between;margin-bottom:18px}.load-top b{font-family:'Space Grotesk';letter-spacing:3px}.load-num{font:700 42px 'Space Grotesk'}.load-line{height:2px;background:#17171a;overflow:hidden}.load-line i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--orange),#fff);box-shadow:0 0 25px var(--orange)}
-.cursor,.cursor-dot{position:fixed;pointer-events:none;z-index:999;transform:translate(-50%,-50%);border-radius:50%}.cursor{width:42px;height:42px;border:1px solid #ff874b8c;transition:.25s}.cursor-dot{width:5px;height:5px;background:var(--orange)}.cursor.big{width:68px;height:68px;background:#ff5b1917}
-.wrap{width:min(1220px,calc(100% - 40px));margin:auto}.nav{position:fixed;inset:0 0 auto;z-index:50;border-bottom:1px solid transparent;transition:.35s}.nav.scrolled{background:#050505bd;backdrop-filter:blur(22px);border-color:var(--line)}.navin{height:84px;display:flex;align-items:center;gap:30px}.brand{display:flex;align-items:center;gap:12px;margin-left:auto}.mark{width:45px;height:45px;border-radius:14px;background:#0b0b0d;border:1px solid #ffffff21;display:grid;place-items:center;box-shadow:0 0 35px #ff5b191a}.mark:before{content:"</>";color:var(--orange);font:800 13px 'Space Grotesk'}.brand b{display:block;font-size:17px}.brand small{display:block;font:600 9px 'Space Grotesk';letter-spacing:3px;color:#74747e}.links{display:flex;gap:27px;color:#b6b6bf;font-size:13px;font-weight:600}.links a{position:relative}.links a:after{content:"";position:absolute;right:0;bottom:-8px;width:0;height:1px;background:var(--orange);transition:.3s}.links a:hover{color:#fff}.links a:hover:after{width:100%}.nav-cta,.primary{display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:13px 20px;border-radius:13px;background:linear-gradient(135deg,var(--orange),#ff8c48);color:#090909;font-weight:900;border:0;box-shadow:0 15px 40px #ff5b192b}.menu{display:none;border:1px solid var(--line);background:#0d0d10;color:#fff;width:43px;height:43px;border-radius:13px;font-size:21px}
-.hero{min-height:100svh;display:grid;grid-template-columns:1.05fr .95fr;gap:60px;align-items:center;padding:135px 0 70px}.hero-copy{position:relative;z-index:2}.micro{display:inline-flex;align-items:center;gap:10px;border:1px solid #ff5b1933;background:#ff5b190e;padding:8px 13px;border-radius:999px;color:#ffb28d;font-size:12px}.micro i{width:7px;height:7px;background:var(--orange);border-radius:50%;box-shadow:0 0 0 6px #ff5b191a;animation:pulse 1.6s infinite}@keyframes pulse{50%{box-shadow:0 0 0 10px transparent}}h1{font-size:clamp(48px,7.4vw,104px);line-height:.94;letter-spacing:-5px;margin:27px 0 25px;font-weight:900}.stroke{-webkit-text-stroke:1px #ffffffbf;color:transparent}.gradient{background:linear-gradient(100deg,#fff 12%,var(--orange2) 72%,var(--orange));-webkit-background-clip:text;color:transparent}.hero p{font-size:18px;line-height:1.9;color:#b0b0b9;max-width:670px}.hero-actions{display:flex;gap:12px;margin-top:30px}.primary{padding:15px 24px}.ghost{display:inline-flex;align-items:center;gap:9px;padding:14px 21px;border-radius:13px;border:1px solid var(--line);background:#ffffff06;font-weight:700}.proofs{display:flex;gap:25px;margin-top:35px}.proof{display:flex;align-items:center;gap:9px;color:#aaaab4;font-size:12px}.proof b{color:#fff}.green{width:8px;height:8px;background:var(--green);border-radius:50%;box-shadow:0 0 16px var(--green)}
-.stage{height:610px;position:relative;perspective:1200px;transition:.2s}.core{position:absolute;inset:50% auto auto 50%;transform:translate(-50%,-50%);width:270px;height:270px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 25%,#2d2d34,#0b0b0d 58%);border:1px solid #ffffff21;box-shadow:0 0 120px #ff5b1921,inset 0 0 45px #000}.core:before,.core:after{content:"";position:absolute;border:1px solid #ff5b1933;border-radius:50%;inset:-55px;animation:spin 15s linear infinite}.core:after{inset:-115px;border-style:dashed;border-color:#ffffff1a;animation-direction:reverse;animation-duration:27s}.core-logo{text-align:center;z-index:2}.core-logo strong{display:block;font:800 40px 'Space Grotesk';letter-spacing:-2px}.core-logo em{color:var(--orange);font-style:normal}.core-logo small{letter-spacing:5px;color:#888;font:600 9px 'Space Grotesk'}@keyframes spin{to{transform:rotate(360deg)}}.orbit{position:absolute;width:105px;height:105px;padding:12px;border-radius:24px;background:#0e0e11d1;backdrop-filter:blur(15px);border:1px solid #ffffff1f;box-shadow:0 22px 65px #0000007a;display:grid;place-items:center;animation:float 5s ease-in-out infinite}.orbit img{width:100%;height:100%;object-fit:contain;border-radius:15px}.o1{top:8%;right:5%;animation-delay:-.5s}.o2{top:14%;left:1%;animation-delay:-2s}.o3{bottom:10%;right:4%;animation-delay:-3.5s}.o4{bottom:5%;left:7%;animation-delay:-1s}@keyframes float{50%{transform:translateY(-15px) rotate(2deg)}}.code{position:absolute;bottom:21%;left:32%;z-index:3;padding:12px 16px;border:1px solid var(--line);border-radius:12px;background:#0b0b0e;box-shadow:0 20px 60px #000;color:#85858f;font:500 10px/1.7 'Space Grotesk';animation:float 6s ease-in-out infinite}.code b{color:var(--orange)}
-.ticker{border-block:1px solid var(--line);overflow:hidden;background:#08080a;transform:rotate(-1deg);width:102%;margin-right:-1%;padding:13px 0}.ticker-track{display:flex;width:max-content;gap:45px;animation:ticker 23s linear infinite;font:700 13px 'Space Grotesk';letter-spacing:2px;color:#8d8d98}.ticker span:before{content:"✦";color:var(--orange);margin-left:45px}@keyframes ticker{to{transform:translateX(50%)}}
-section{padding:110px 0}.head{display:flex;justify-content:space-between;align-items:end;gap:35px;margin-bottom:46px}.kicker{color:var(--orange);font:700 12px 'Space Grotesk';letter-spacing:2px}.title{font-size:clamp(34px,5vw,65px);line-height:1.05;letter-spacing:-2px;margin:12px 0 0}.desc{color:var(--muted);line-height:1.9;max-width:590px}.reveal{opacity:0;transform:translateY(38px);transition:.8s var(--ease)}.reveal.show{opacity:1;transform:none}
-.logos{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}.logo-tile{height:155px;border:1px solid var(--line);border-radius:24px;background:linear-gradient(145deg,#111114,#09090b);padding:20px;display:grid;place-items:center;position:relative;overflow:hidden;transition:.5s var(--ease)}.logo-tile:before{content:"";position:absolute;inset:auto 10% -1px;height:1px;background:var(--brand,var(--orange));box-shadow:0 0 25px var(--brand,var(--orange));transition:.5s}.logo-tile:hover{transform:translateY(-9px);border-color:#ffffff33}.logo-tile:hover:before{inset-inline:0}.logo-tile img{max-height:90px;width:100%;object-fit:contain;border-radius:12px;filter:saturate(.8);transition:.5s}.logo-tile:hover img{filter:saturate(1.15);transform:scale(1.05)}
-.works{display:grid;grid-template-columns:1.15fr .85fr;gap:16px}.project{position:relative;min-height:520px;border:1px solid var(--line);border-radius:30px;overflow:hidden;background:#0d0d10;transform-style:preserve-3d;transition:transform .2s}.project.small{min-height:252px}.pimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:.9s var(--ease)}.project:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 25%,#03030440 55%,#030304 100%)}.project:hover .pimg{transform:scale(1.06);filter:saturate(1.15)}.pinfo{position:absolute;z-index:2;right:27px;left:27px;bottom:25px;display:flex;justify-content:space-between;align-items:end;gap:18px;transform:translateZ(40px)}.pinfo h3{margin:0;font-size:29px}.pinfo p{color:#aaa;margin:5px 0 0;font-size:13px}.badge{white-space:nowrap;padding:7px 10px;border-radius:999px;background:#ffffff17;border:1px solid var(--line);font-size:10px;color:#ccc}.stack{display:grid;grid-template-rows:1fr 1fr;gap:16px}.more{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:16px}.more .project{min-height:330px}.more .pinfo h3{font-size:22px}
-.map-grid{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center}.map-wrap{position:relative;min-height:590px;display:grid;place-items:center}.map-glow{position:absolute;width:70%;aspect-ratio:1;background:#ff5b1917;filter:blur(100px);border-radius:50%}.jordan{width:min(400px,74%);filter:drop-shadow(0 0 30px #ff5b192e)}.jordan path{fill:#0d0d11;stroke:#ffffff38;stroke-width:2;transition:.4s}.jordan:hover path{stroke:var(--orange)}.pin{position:absolute;width:58px;height:58px;border-radius:19px;padding:6px;background:#101014;border:1px solid #ffffff29;box-shadow:0 16px 45px #000;display:grid;place-items:center;animation:pin 2.4s ease-in-out infinite}.pin:after{content:"";position:absolute;inset:-9px;border:1px solid var(--orange);border-radius:25px;opacity:0;animation:ripple 2.4s infinite}.pin img{width:100%;height:100%;object-fit:cover;border-radius:13px}.mp1{top:19%;right:28%}.mp2{top:36%;left:27%;animation-delay:-.6s}.mp3{top:56%;right:23%;animation-delay:-1.2s}.mp4{bottom:13%;left:33%;animation-delay:-1.8s}@keyframes pin{50%{transform:translateY(-8px)}}@keyframes ripple{50%{opacity:.35;transform:scale(1.1)}100%{opacity:0;transform:scale(1.25)}}.big-stat{display:flex;align-items:baseline;gap:10px;margin:30px 0 6px}.big-stat b{font:700 70px 'Space Grotesk';color:var(--orange)}.big-stat span{font-weight:800}.locations{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:28px}.loc{padding:15px;border:1px solid var(--line);border-radius:16px;background:#0d0d10;display:flex;align-items:center;gap:10px}.loc i{width:9px;height:9px;border-radius:50%;background:var(--c,var(--orange));box-shadow:0 0 14px var(--c,var(--orange))}.loc small{display:block;color:#797983}
-.services{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.service{padding:28px;min-height:275px;border:1px solid var(--line);border-radius:25px;background:linear-gradient(145deg,#101013,#09090b);position:relative;overflow:hidden}.service:before{content:attr(data-n);position:absolute;left:15px;bottom:-25px;font:700 115px 'Space Grotesk';color:#ffffff07}.sicon{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;background:#ff5b1917;border:1px solid #ff5b1924;font-size:22px}.service h3{font-size:21px;margin:40px 0 12px}.service p{font-size:14px;color:var(--muted);line-height:1.8;margin:0}.service.hot{background:linear-gradient(145deg,#ff5b1926,#0b0b0e);border-color:#ff5b193d}
-.numbers{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line);border-radius:27px;overflow:hidden;background:#0b0b0e}.number{padding:38px 20px;text-align:center;border-left:1px solid var(--line)}.number:last-child{border:0}.number b{display:block;font:700 clamp(37px,5vw,62px) 'Space Grotesk'}.number span{color:var(--muted);font-size:12px}.number em{color:var(--orange);font-style:normal}
-.flow{position:relative;display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.flow:before{content:"";position:absolute;top:36px;right:8%;left:8%;height:1px;background:linear-gradient(90deg,transparent,var(--orange),transparent)}.flow-step{position:relative;padding:85px 22px 25px;border:1px solid var(--line);border-radius:22px;background:#0c0c0f;min-height:235px}.flow-num{position:absolute;top:15px;right:20px;width:43px;height:43px;border-radius:50%;display:grid;place-items:center;background:#151519;border:1px solid var(--line);font:700 13px 'Space Grotesk';color:var(--orange)}.flow-step h3{font-size:18px;margin:0 0 9px}.flow-step p{color:var(--muted);font-size:13px;line-height:1.8;margin:0}
-.cta{position:relative;overflow:hidden;padding:75px 65px;border-radius:38px;background:linear-gradient(125deg,#ff5112,#ff8c48);color:#080808;display:flex;justify-content:space-between;align-items:center;gap:30px}.cta:before{content:"</>";position:absolute;left:-30px;bottom:-85px;font:900 240px 'Space Grotesk';color:#00000012}.cta h2{font-size:clamp(38px,6vw,75px);line-height:.98;margin:0 0 15px;letter-spacing:-3px}.cta p{margin:0;font-weight:600;max-width:600px}.cta-btn{position:relative;z-index:2;background:#080808;color:#fff;padding:17px 25px;border-radius:15px;font-weight:800;white-space:nowrap;box-shadow:0 20px 50px #0003}
-footer{padding:55px 0 35px;border-top:1px solid var(--line);margin-top:110px}.foot{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:50px}.foot .brand{margin:0}.foot p{color:#777781;line-height:1.8;font-size:13px;max-width:420px}.foot h4{font-size:13px;margin:0 0 17px}.foot a{display:block;color:#85858e;font-size:12px;margin:10px 0}.copy{display:flex;justify-content:space-between;gap:20px;border-top:1px solid var(--line);margin-top:38px;padding-top:24px;color:#666670;font-size:11px}
-@media(max-width:1020px){.hero{grid-template-columns:1fr}.stage{height:520px}.logos{grid-template-columns:repeat(3,1fr)}.works{grid-template-columns:1fr}.stack{grid-template-columns:1fr 1fr;grid-template-rows:none}.map-grid{grid-template-columns:1fr}.map-copy{order:-1}.services{grid-template-columns:1fr 1fr}.flow{grid-template-columns:1fr 1fr}.flow:before{display:none}.more{grid-template-columns:1fr 1fr}.numbers{grid-template-columns:1fr 1fr}.number:nth-child(2){border-left:0}.number:nth-child(-n+2){border-bottom:1px solid var(--line)}}
-@media(max-width:720px){.cursor,.cursor-dot{display:none}.wrap{width:min(100% - 24px,1220px)}.navin{height:70px}.links{position:fixed;top:70px;right:12px;left:12px;padding:22px;border-radius:20px;background:#08080af5;border:1px solid var(--line);display:grid;gap:18px;transform:translateY(-15px);opacity:0;visibility:hidden;transition:.3s}.links.open{transform:none;opacity:1;visibility:visible}.menu{display:block}.nav-cta{display:none}.mark{width:39px;height:39px}.hero{padding-top:115px;gap:10px}.hero h1{letter-spacing:-2px}.hero p{font-size:16px}.hero-actions{display:grid}.proofs{display:grid;grid-template-columns:1fr 1fr;gap:13px}.stage{height:450px}.core{width:190px;height:190px}.core:before{inset:-37px}.core:after{inset:-75px}.core-logo strong{font-size:29px}.orbit{width:77px;height:77px;border-radius:18px;padding:8px}.o1{right:0}.o2{left:0}.o3{right:1%}.o4{left:2%}.code{left:22%;font-size:8px}.ticker{transform:none;width:100%;margin:0}section{padding:78px 0}.head{display:block}.desc{margin-top:18px}.logos{grid-template-columns:1fr 1fr}.logo-tile{height:125px}.works,.stack,.more{grid-template-columns:1fr}.project,.project.small,.more .project{min-height:350px}.pinfo h3{font-size:22px}.map-wrap{min-height:470px}.pin{width:48px;height:48px;border-radius:15px}.locations{grid-template-columns:1fr}.services{grid-template-columns:1fr}.numbers{grid-template-columns:1fr 1fr}.number{padding:28px 10px}.flow{grid-template-columns:1fr}.cta{padding:45px 24px;display:block}.cta h2{letter-spacing:-2px}.cta-btn{display:block;text-align:center;margin-top:25px}.foot{grid-template-columns:1fr}.copy{display:block;text-align:center}.copy span{display:block;margin:6px 0}}
-@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}.reveal{opacity:1;transform:none}}
-/* Drop Code — high-impact editorial refresh */
-:root{--bg:#080809;--orange:#ff5a1f;--orange2:#ffb16e;--line:rgba(255,255,255,.13)}
-body{background:radial-gradient(ellipse at 78% 9%,#311508 0,transparent 34%),#080809}
-.ambient.a1{background:#ff4f1625;filter:blur(90px)}.ambient.a2{background:#154aff16}
-.navin{height:76px}.mark{background:linear-gradient(145deg,#171719,#080809);border-color:#ff5a1f60;box-shadow:0 0 28px #ff5a1f20}.mark:before{display:none}.mark .brand-image{width:100%;height:100%;object-fit:cover;border-radius:inherit}.nav-cta,.primary{background:#ff5a1f;color:#100905;box-shadow:0 12px 34px #ff5a1f35}.ghost{border-color:#ffffff32;background:#ffffff09}
-.hero.hero-v2{min-height:94svh;grid-template-columns:.98fr 1.02fr;gap:36px;padding:124px 0 72px;position:relative}
-.hero-v2 .hero-copy{max-width:620px}.hero-v2 .micro{background:#ff5a1f15;color:#ffd2bf;border-color:#ff5a1f55;font-size:13px;padding:9px 15px}.hero-v2 h1{font-size:clamp(58px,8vw,112px);line-height:.92;letter-spacing:-6px;margin:28px 0 24px}.hero-v2 h1 .stroke{-webkit-text-stroke:1px #fff;color:#fff}.hero-v2 h1 .gradient{background:linear-gradient(100deg,#ff9c61,#ff4c1e 68%,#f52b12);-webkit-background-clip:text}.hero-v2 .hero-copy>p{font-size:19px;line-height:1.8;color:#cac7c5;max-width:570px}.hero-v2 .proofs{gap:13px;margin-top:32px}.hero-v2 .proof{border-right:2px solid var(--orange);padding-right:13px;font-size:13px}
-.hero-v2 .stage{height:590px;perspective:none;transform:none!important}.spotlight{position:absolute;overflow:hidden;border:1px solid #ffffff38;border-radius:34px;background:#111;box-shadow:0 32px 90px #000b}.spotlight img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .9s var(--ease)}.spotlight:hover img{transform:scale(1.045)}.spotlight:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#05050508 42%,#050505ce 100%);pointer-events:none}.spotlight-main{width:66%;height:76%;top:8%;right:8%;transform:rotate(2.2deg);animation:cardfloat 7s ease-in-out infinite}.spotlight-side{width:45%;height:48%;bottom:1%;left:2%;transform:rotate(-5deg);animation:cardfloat 6s ease-in-out -2s infinite}.spotlight-stamp{position:absolute;z-index:2;right:18px;bottom:16px;left:18px;display:flex;align-items:end;justify-content:space-between;gap:12px}.spotlight-stamp b{font:700 22px 'Space Grotesk';letter-spacing:.5px}.spotlight-stamp small{display:block;font:700 10px 'Space Grotesk';letter-spacing:2px;color:#ffb28e;margin-top:5px}.spotlight-count{font:700 12px 'Space Grotesk';border:1px solid #ffffff56;border-radius:50%;width:42px;height:42px;display:grid;place-items:center;background:#080809a8;backdrop-filter:blur(8px)}
-.hero-seal{position:absolute;z-index:4;top:1%;left:2%;width:110px;height:110px;border:1px solid #ffffff48;border-radius:50%;padding:7px;background:#080809c9;box-shadow:0 18px 55px #0009;animation:sealturn 24s linear infinite}.hero-seal img{width:100%;height:100%;object-fit:cover;border-radius:50%}@keyframes cardfloat{50%{translate:0 -11px}}@keyframes sealturn{to{rotate:360deg}}
-.ticker{transform:none;width:100%;margin:0;border-inline:0;background:#ff5a1f;color:#140902}.ticker-track{color:#180a04}.ticker span:before{color:#fff}
-section{padding:100px 0}.head{margin-bottom:38px}.kicker{color:#ff8b59;font-size:12px;letter-spacing:2.4px}.title{font-size:clamp(36px,5vw,68px);line-height:1.08;letter-spacing:-1px}.desc{font-size:16px;color:#aaa6a4}
-.logos{grid-template-columns:repeat(4,1fr);gap:14px}.logo-tile{height:180px;border-radius:22px;padding:15px;background:#0f0f11;border-color:#ffffff20}.logo-tile img{height:100%;max-height:145px;object-fit:contain;border-radius:14px;filter:none}.logo-tile:hover{transform:translateY(-6px) scale(1.015);border-color:var(--brand,#ff5a1f)}.logo-tile:before{height:2px;inset-inline:20%}
-.project,.service,.flow-step,.loc,.number{border-color:#ffffff1c}.project{border-radius:26px}.pinfo{right:24px;left:24px}.badge{font-size:11px;color:#fff;background:#0808099e;backdrop-filter:blur(8px)}.map-glow{background:#ff5a1f1b}.jordan path{fill:#111114;stroke:#ff764540}.pin{border-color:#ff885f6e}.service{background:linear-gradient(145deg,#151315,#0b0b0d)}.service.hot{background:linear-gradient(145deg,#411b10,#0b0b0e);border-color:#ff5a1f66}.numbers{background:#0d0d0f}.cta{background:linear-gradient(115deg,#ff5a1f,#ff9b53);border-radius:28px}.cta-btn{background:#111;color:#fff}.copy{font-size:12px}
-@media(max-width:1020px){.hero.hero-v2{grid-template-columns:1fr;gap:0;min-height:auto}.hero-v2 .hero-copy{max-width:720px}.hero-v2 .stage{height:510px;max-width:720px;width:100%;margin:8px auto 0}.spotlight-main{width:62%;height:78%;right:13%}.spotlight-side{width:43%;height:45%;left:3%}.hero-seal{left:9%}}
-@media(max-width:720px){.navin{height:70px}.hero.hero-v2{padding-top:106px;padding-bottom:52px;gap:8px}.hero-v2 h1{font-size:clamp(51px,14vw,76px);letter-spacing:-3px;line-height:1.02;margin:22px 0 18px}.hero-v2 .hero-copy>p{font-size:17px;line-height:1.75}.hero-v2 .proofs{grid-template-columns:1fr 1fr;gap:8px}.hero-v2 .proof{font-size:12px;padding-right:9px}.hero-v2 .stage{height:390px;margin-top:9px}.spotlight{border-radius:22px}.spotlight-main{width:72%;height:76%;top:7%;right:11%}.spotlight-side{width:48%;height:45%;bottom:0;left:1%}.spotlight-stamp{right:12px;bottom:11px;left:12px}.spotlight-stamp b{font-size:16px}.spotlight-stamp small{font-size:8px;letter-spacing:1.5px}.spotlight-count{width:34px;height:34px;font-size:10px}.hero-seal{width:72px;height:72px;left:0;top:0}.ticker{overflow:hidden}.logos{grid-template-columns:1fr 1fr;gap:10px}.logo-tile{height:138px;padding:11px;border-radius:17px}.logo-tile img{max-height:112px}section{padding:76px 0}.title{font-size:clamp(34px,10vw,48px)}.desc{font-size:16px}.project,.project.small,.more .project{min-height:330px}.map-wrap{min-height:430px}.cta{border-radius:24px}}
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Drop Code | دروب كود — شركة برمجة مواقع وتطبيقات وأنظمة</title>
+  <meta name="description" content="دروب كود (Drop Code) شركة برمجة أردنية أونلاين: مواقع إلكترونية، تطبيقات موبايل iOS وAndroid، أنظمة محاسبة وإدارة، وبوتات وأتمتة واتساب. منبني السوفتوير قطعة قطعة.">
+  <meta name="theme-color" content="#000000">
+  <link rel="canonical" href="https://info.dropcodejo.com/">
 
-/* Drop Code editorial rebuild: conversation-led opening, calculator, then client map. */
-.showcase-hero{grid-template-columns:.9fr 1.1fr;gap:52px;min-height:90svh;padding-top:118px}.showcase-hero h1{font-size:clamp(54px,7vw,96px);letter-spacing:-3px;line-height:1.05}.showcase-hero h1>span:first-child{color:#f5f3f1}.showcase-hero .stage{display:none}.showcase-hero .hero-copy>p{max-width:520px}.chat-frame{position:relative;max-width:620px;width:100%;min-width:0;margin-inline:auto;padding:0 0 17px;transform-style:preserve-3d;perspective:1200px;border:1px solid #ffffff18;border-radius:30px;background:linear-gradient(150deg,#15161a,#090a0c 72%);box-shadow:0 35px 100px #000b,0 0 90px #ff5b1916;overflow:hidden;animation:chat-rise .9s var(--ease) both}.chat-frame:before{content:"";position:absolute;inset:0 0 auto;height:2px;background:linear-gradient(90deg,transparent,var(--orange),#ffd1a7,transparent)}@keyframes chat-rise{0%{opacity:0;transform:perspective(1200px) translate3d(0,48px,-100px) rotateX(11deg) rotateY(-5deg) scale(.93)}68%{opacity:1;transform:perspective(1200px) translate3d(0,-4px,15px) rotateX(-1deg) rotateY(1deg) scale(1.01)}100%{opacity:1;transform:perspective(1200px) translate3d(0,0,0) rotateX(0) rotateY(0) scale(1)}}.chat-top{height:78px;display:flex;align-items:center;gap:12px;padding:0 22px;border-bottom:1px solid #ffffff10;background:#ffffff04}.chat-avatar{width:43px;height:43px;border-radius:15px;background:linear-gradient(145deg,#ff8b43,#ff4d19);display:grid;place-items:center;color:#160b06;font:700 13px 'Space Grotesk';box-shadow:0 7px 25px #ff5b1940}.chat-top b{display:block;font-size:15px}.chat-top small{display:flex;align-items:center;gap:7px;color:#9999a2;font-size:12px;margin-top:3px}.chat-top small span,.live-dot{width:7px;height:7px;border-radius:50%;background:#56d99a;box-shadow:0 0 12px #56d99a99}.chat-top-more{margin-right:auto;color:#aaa;font-size:18px;letter-spacing:2px}.chat-date{width:max-content;margin:19px auto 12px;padding:6px 12px;border:1px solid #ffffff0e;border-radius:99px;background:#ffffff06;color:#888894;font-size:11px}.chat-messages{height:272px;padding:5px 24px 20px;display:flex;flex-direction:column;gap:16px;perspective:1000px;transform-style:preserve-3d}.chat-bubble{position:relative;max-width:78%;padding:11px 14px 17px;border:1px solid #ffffff0d;border-radius:16px;color:#f5f4f2;opacity:0;transform:translateY(12px);animation:message-in .45s var(--ease) forwards}.chat-bubble p{font-size:16px;margin:5px 0 0}.chat-bubble small{font-size:11px;color:#ffbd99}.chat-bubble time{position:absolute;bottom:4px;left:10px;font-size:9px;color:#888}.incoming{align-self:flex-start;background:#202126;border-top-right-radius:5px;animation-delay:.7s}.outgoing{align-self:flex-end;background:#273326;border-color:#ffffff0c;border-top-left-radius:5px;animation-delay:2.1s}.outgoing p{margin-top:0}.reaction{position:absolute;left:8px;bottom:-13px;padding:3px 8px;border-radius:99px;background:#17181b;border:1px solid #ffffff19;font-size:11px;box-shadow:0 6px 15px #0008;opacity:0;transform:scale(.5);animation:reaction-in .38s .8s forwards}.reaction b{font-size:10px;color:#b6b7ba}.chat-system{align-self:center;display:flex;align-items:center;gap:10px;width:min(100%,340px);padding:11px 13px;border:1px solid #ff6a2530;border-radius:14px;background:linear-gradient(110deg,#ff5b191b,#171418);opacity:0;transform:translateY(10px);animation:message-in .45s 3.25s forwards}.chat-system>span{width:29px;height:29px;border-radius:50%;display:grid;place-items:center;color:#12100d;background:var(--orange);font-weight:900}.chat-system b{display:block;font-size:13px}.chat-system small{display:block;color:#a5a2a1;font-size:11px;margin-top:2px}.chat-system strong{margin-right:auto;color:#ffc195;font:700 17px 'Space Grotesk'}.chat-compose{margin:0 17px;display:flex;align-items:center;gap:13px;height:47px;padding:0 14px;border-radius:14px;background:#111216;border:1px solid #ffffff0d;color:#767680;font-size:13px}.chat-compose b:first-of-type{margin-right:auto;color:#a9a9b2;font-size:18px}.send-dot{width:27px;height:27px;border-radius:50%;display:grid;place-items:center;background:var(--orange);color:#111;font-size:12px}.chat-caption{display:flex;align-items:center;justify-content:center;gap:8px;color:#8f8e94;font-size:11px;margin-top:14px}@keyframes message-in{0%{opacity:0;transform:perspective(900px) translate3d(0,28px,-120px) rotateX(18deg) scale(.9)}100%{opacity:1;transform:perspective(900px) translate3d(0,0,0) rotateX(0) scale(1)}}@keyframes reaction-in{0%{opacity:0;transform:translate3d(0,9px,-55px) scale(.35) rotate(-18deg)}100%{opacity:1;transform:translate3d(0,0,35px) scale(1.08) rotate(0)}}.chat-frame.replay .chat-bubble,.chat-frame.replay .chat-system{animation:none;opacity:0;transform:perspective(900px) translate3d(0,28px,-120px) rotateX(18deg) scale(.9)}.chat-frame.replay .incoming{animation:message-in .65s .2s var(--ease) forwards}.chat-frame.replay .outgoing{animation:message-in .65s 1.5s var(--ease) forwards}.chat-frame.replay .reaction{animation:reaction-in .48s 2.25s var(--ease) forwards}.chat-frame.replay .chat-system{animation:message-in .65s 2.65s var(--ease) forwards}.demo-section{padding-top:75px}.calc-panel{display:grid;grid-template-columns:1.05fr .95fr;border:1px solid #ffffff16;border-radius:28px;overflow:hidden;background:linear-gradient(120deg,#111114,#080809);box-shadow:0 24px 80px #0007}.calc-copy{padding:36px 40px}.calc-index{color:#ff9b6b;font:700 11px 'Space Grotesk';letter-spacing:1.5px}.calc-copy h3{font-size:30px;margin:18px 0 8px}.calc-copy>p{color:var(--muted);line-height:1.8;margin:0;max-width:430px}.calc-fields{display:grid;grid-template-columns:1fr 1fr;gap:13px;margin-top:28px}.calc-fields label{display:block;color:#c6c3c2;font-size:13px}.calc-fields input{width:100%;height:52px;margin-top:9px;padding:0 14px;background:#09090b;border:1px solid #ffffff19;border-radius:12px;color:#fff;font:600 16px 'Space Grotesk';outline:none}.calc-fields input:focus{border-color:#ff713d;box-shadow:0 0 0 3px #ff5b1926}.calc-fields label span{color:#777;margin-inline-start:4px}.calc-result{display:flex;flex-direction:column;justify-content:center;padding:34px 38px;background:radial-gradient(ellipse at 60% 5%,#ff5b1924,transparent 65%),#0d0d10;border-right:1px solid #ffffff0e}.calc-result>span{font-size:13px;color:#aaa8a8}.calc-result>strong{font:700 clamp(48px,6vw,75px) 'Space Grotesk';letter-spacing:-3px;margin:6px 0 20px;color:#fff}.calc-result>strong em{font:700 17px Tajawal;color:#ff9c64;letter-spacing:0;margin-right:9px}.calc-equation{display:flex;align-items:center;gap:12px;border-block:1px solid #ffffff11;padding:14px 0;color:#aaa;font-size:13px}.calc-equation i{color:var(--orange);font-style:normal}.calc-equation b{color:#fff}.calc-result>small{margin-top:15px;color:#76747b;font-size:11px;line-height:1.7}.clients-section{padding-top:70px}.clients-layout{display:grid;grid-template-columns:1.05fr .95fr;gap:38px;align-items:center}.map-wrap{min-height:650px;position:relative;display:grid;place-items:center;border:1px solid #ffffff0d;border-radius:30px;background:radial-gradient(ellipse at 50% 50%,#ff5b1910,transparent 63%),linear-gradient(140deg,#0d0d10,#070708);overflow:hidden}.map-glow{width:60%;background:#ff6c2516}.jordan{width:min(370px,70%);position:relative;z-index:1}.jordan path{fill:#131317;stroke:#ffffff44;stroke-width:2.2}.jordan path+path{fill:none;stroke:#ff803e2a;stroke-width:1}.map-logo{position:absolute;z-index:2;width:59px;height:59px;padding:5px;display:grid;place-items:center;border:1px solid #ffffff32;border-radius:18px;background:#111115;box-shadow:0 13px 35px #000a;cursor:pointer;transition:.3s var(--ease);animation:pin 3s ease-in-out infinite}.map-logo:hover,.map-logo.selected{transform:translateY(-6px) scale(1.08);border-color:#ff8e54;box-shadow:0 0 0 5px #ff6a2517,0 15px 40px #000b}.map-logo img{width:100%;height:100%;object-fit:cover;border-radius:12px}.map-p1{top:11%;right:30%}.map-p2{top:27%;left:20%;animation-delay:-.4s}.map-p3{top:39%;right:26%;animation-delay:-.8s}.map-p4{top:52%;left:21%;animation-delay:-1.2s}.map-p5{top:64%;right:31%;animation-delay:-1.6s}.map-p6{bottom:16%;left:30%;animation-delay:-2s}.map-p7{bottom:7%;right:36%;animation-delay:-2.4s}.map-note{position:absolute;z-index:2;bottom:18px;right:20px;color:#c7c2bf;font-size:13px}.map-note span{color:var(--orange);padding:0 5px}.client-list{display:grid;gap:9px}.client-row{display:flex;align-items:center;gap:13px;min-height:66px;padding:9px 13px;border:1px solid #ffffff12;border-radius:16px;background:#0b0b0d;color:#fff;text-align:right;cursor:pointer;transition:.25s}.client-row:hover,.client-row.active{transform:translateX(-4px);background:linear-gradient(100deg,#ff5b1918,#111114);border-color:#ff5b194b}.client-row img{width:46px;height:46px;object-fit:cover;border-radius:12px;background:#111}.client-row span{flex:1}.client-row b{display:block;font-size:15px}.client-row small{display:block;margin-top:3px;color:#918e92;font-size:12px}.client-row em{font:600 11px 'Space Grotesk';color:#ff955e;font-style:normal}.clients-section .head{margin-bottom:32px}.brand-map-active{outline:2px solid #ff8848!important;box-shadow:0 0 0 6px #ff5b1924!important}
-@media(max-width:1020px){.showcase-hero{grid-template-columns:1fr;gap:32px;padding-top:112px}.showcase-hero .hero-copy{max-width:760px}.chat-frame{max-width:690px}.clients-layout{grid-template-columns:1fr;gap:20px}.map-wrap{min-height:560px}.client-list{grid-template-columns:1fr 1fr}.client-row{min-height:70px}.calc-panel{grid-template-columns:1fr 1fr}}
-@media(max-width:720px){.showcase-hero{padding-top:98px;gap:26px}.showcase-hero h1{font-size:clamp(50px,13vw,72px);letter-spacing:-2px}.showcase-hero .hero-copy>p{font-size:16px}.chat-frame{border-radius:23px}.chat-top{height:68px;padding:0 15px}.chat-messages{height:252px;padding-inline:15px}.chat-bubble{max-width:87%}.calc-panel{grid-template-columns:1fr}.calc-copy{padding:27px 21px}.calc-copy h3{font-size:25px}.calc-fields{grid-template-columns:1fr 1fr;gap:9px}.calc-fields label{font-size:12px}.calc-fields input{height:49px;padding:0 10px;font-size:15px}.calc-result{padding:26px 22px;border:0;border-top:1px solid #ffffff0e}.calc-result>strong{font-size:57px}.clients-layout{gap:15px}.map-wrap{min-height:470px;border-radius:22px}.jordan{width:74%}.map-logo{width:48px;height:48px;border-radius:15px;padding:4px}.map-p1{top:10%;right:29%}.map-p2{top:27%;left:15%}.map-p3{top:39%;right:22%}.map-p4{top:52%;left:17%}.map-p5{top:64%;right:25%}.map-p6{bottom:16%;left:27%}.map-p7{bottom:7%;right:32%}.map-note{bottom:12px;right:12px;font-size:11px}.client-list{grid-template-columns:1fr;gap:7px}.client-row{min-height:62px;padding:7px 10px}.client-row img{width:42px;height:42px}.client-row:hover,.client-row.active{transform:translateX(-2px)}.demo-section,.clients-section{padding-block:66px}.chat-caption{font-size:10px}}
-@media(max-width:420px){.wrap{width:calc(100% - 20px)}.calc-fields{grid-template-columns:1fr}.calc-copy{padding:24px 17px}.chat-top{padding-inline:12px}.chat-messages{padding-inline:12px}.chat-bubble{max-width:92%}}
-@media(prefers-reduced-motion:reduce){.chat-frame,.chat-bubble,.chat-system,.reaction,.map-logo{animation:none!important}.chat-bubble,.chat-system{opacity:1!important;transform:none!important}.reaction{opacity:1!important;transform:none!important}.map-logo{transition:none!important}}
-/* DropCode interactive group walkthrough */
-.group-demo{position:relative;overflow:hidden;border:1px solid #ffffff1b;border-radius:32px;background:radial-gradient(circle at 85% 0%,#ff5b1916,transparent 44%),linear-gradient(145deg,#111114,#070709);padding:clamp(20px,4vw,48px)}
-.group-switch{display:inline-flex;flex-wrap:wrap;gap:8px;padding:6px;border:1px solid var(--line);border-radius:16px;background:#050506;margin:25px 0}
-.group-switch button{border:0;background:transparent;color:#aaa;padding:13px 24px;border-radius:12px;font-weight:800;cursor:pointer;transition:.25s}
-.group-switch button[aria-selected=true]{background:#ff5b19;color:#080808;box-shadow:0 8px 28px #ff5b1933}
-.group-panel{display:none;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:30px;align-items:center}
-.group-panel.active{display:grid}
-.demo-chat{border:1px solid #ffffff20;border-radius:27px;background:linear-gradient(135deg,#171719,#080809);min-height:460px;overflow:hidden;box-shadow:0 35px 80px #0008}
-.demo-chat-head{display:flex;align-items:center;gap:11px;padding:17px;border-bottom:1px solid var(--line)}
-.demo-avatar{display:grid;place-items:center;width:42px;height:42px;border-radius:14px;background:#ff5b19;color:#090909;font:900 15px 'Space Grotesk'}
-.demo-chat-head strong{display:block}.demo-chat-head small{display:block;color:#888;font-size:11px;margin-top:3px}
-.demo-dot{width:8px;height:8px;border-radius:50%;background:#25e792;margin-right:auto;box-shadow:0 0 14px #25e79280}
-.demo-thread{padding:24px 18px 14px;display:flex;flex-direction:column;gap:16px;min-height:290px}
-.demo-message{align-self:flex-start;max-width:88%;min-width:195px;padding:16px 19px;border:1px solid #ffffff18;border-radius:17px 17px 5px 17px;background:#242428}
-.demo-message b{display:block;color:#ffb085;font-size:12px;margin-bottom:10px}
-.demo-message p{margin:0;color:#f4f4f6;font-size:18px;line-height:1.6}
-.demo-message small{display:block;text-align:left;color:#888;margin-top:8px;font-size:10px}
-.demo-react{align-self:flex-end;display:flex;align-items:center;gap:8px;padding:10px 14px;border-radius:14px;background:#16261b;border:1px solid #3f87453d;font-weight:800}
-.demo-result{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 18px 18px;padding:15px;border-radius:15px;border:1px solid #ff5b193a;background:#ff5b1911}
-.demo-result strong{font-size:14px}.demo-result small{display:block;font-size:11px;color:#aaa;margin-top:5px}.demo-result em{font:800 21px 'Space Grotesk';color:#ffab7a;font-style:normal;white-space:nowrap}
-.demo-explain h3{font-size:clamp(25px,3vw,39px);margin:0 0 16px}
-.demo-explain p{color:#aaa;line-height:1.9}
-.demo-points{display:grid;gap:12px;margin:22px 0}
-.demo-point{display:flex;align-items:flex-start;gap:10px;color:#ddd;font-size:14px}
-.demo-point i{flex:none;width:28px;height:28px;border-radius:9px;background:#ff5b1924;color:#ff9259;display:grid;place-items:center;font-style:normal}
-.demo-note{border-top:1px solid var(--line);padding-top:16px;color:#81818b;font-size:12px;line-height:1.8}
-@media(max-width:800px){.group-panel.active{grid-template-columns:1fr}.demo-chat{min-height:unset}.demo-thread{min-height:260px}.group-switch{display:flex}.group-switch button{flex:1;padding:12px 9px}}
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ar_JO">
+  <meta property="og:site_name" content="Drop Code | دروب كود">
+  <meta property="og:title" content="Drop Code | دروب كود — منبني السوفتوير قطعة قطعة">
+  <meta property="og:description" content="مواقع، تطبيقات موبايل، أنظمة محاسبة وإدارة، وبوتات واتساب. حوّل فكرتك لكود، أونلاين ووين ما كنت.">
+  <meta property="og:url" content="https://info.dropcodejo.com/">
+  <meta property="og:image" content="https://info.dropcodejo.com/assets/og-image.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Drop Code | دروب كود — منبني السوفتوير قطعة قطعة">
+  <meta name="twitter:description" content="مواقع، تطبيقات موبايل، أنظمة محاسبة وإدارة، وبوتات واتساب. حوّل فكرتك لكود.">
+  <meta name="twitter:image" content="https://info.dropcodejo.com/assets/og-image.jpg">
 
-/* Single interactive animated chat within the Amman/North walkthrough */
-.showcase-hero{grid-template-columns:1fr;min-height:75svh;text-align:center;justify-items:center}
-.showcase-hero .hero-copy{max-width:850px}
-.showcase-hero .hero-copy>p{margin-inline:auto}
-.showcase-hero .hero-actions,.showcase-hero .proofs{justify-content:center}
-.group-panel .chat-frame{max-width:100%;margin:0;align-self:stretch;min-height:455px}
-.group-panel .chat-messages{height:275px}
-.group-panel .chat-system strong{white-space:nowrap;font-size:15px}
-.group-panel[hidden]{display:none!important}
-@media(max-width:800px){.showcase-hero{min-height:60svh}.group-panel .chat-frame{min-height:0}.group-panel .chat-messages{height:260px}}
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/icon-180.png" type="image/png" sizes="180x180">
+  <link rel="apple-touch-icon" href="assets/icon-180.png">
+  <link rel="manifest" href="site.webmanifest">
 
-/* DROP CODE / CINEMATIC EXPERIENCE 2026 */
-:root{--spot-x:50%;--spot-y:20%}
-body:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(560px circle at var(--spot-x) var(--spot-y),rgba(255,93,25,.075),transparent 70%)}
-#scroll-progress{position:fixed;z-index:110;inset:0 0 auto;height:3px;transform:scaleX(0);transform-origin:right;background:linear-gradient(90deg,#ff4d18,#ffc091,#ff4d18);box-shadow:0 0 18px #ff5a1f99;pointer-events:none}
-#back-to-top{position:fixed;bottom:22px;left:20px;z-index:70;border:1px solid #ff915b73;background:#121214df;color:#fff;width:44px;height:44px;border-radius:15px;cursor:pointer;opacity:0;transform:translateY(15px);pointer-events:none;transition:.35s;backdrop-filter:blur(16px)}
-#back-to-top.visible{opacity:1;transform:none;pointer-events:auto}
-.hero-copy h1{filter:drop-shadow(0 0 25px #ff4e1716)}.hero-copy h1 .gradient{background-size:220% 220%!important;animation:fireGradient 7s ease-in-out infinite}
-@keyframes fireGradient{0%,100%{background-position:0 50%}50%{background-position:100% 50%}}
-.micro{box-shadow:0 0 0 1px #ff5b1912,0 0 50px #ff5b1913;animation:microGlow 4s ease-in-out infinite}
-@keyframes microGlow{50%{box-shadow:0 0 0 1px #ff5b194c,0 0 55px #ff5b193c}}
-.primary,.nav-cta,.cta-btn{position:relative;overflow:hidden;isolation:isolate;transition:box-shadow .3s,filter .3s,transform .3s}
-.primary:after,.nav-cta:after,.cta-btn:after{content:"";position:absolute;z-index:-1;top:-100%;bottom:-100%;width:38%;left:-80%;transform:rotate(25deg);background:linear-gradient(90deg,transparent,#ffffff75,transparent);animation:buttonShine 6s ease-in-out infinite}
-@keyframes buttonShine{0%,48%{left:-85%}65%,100%{left:160%}}
-.primary:hover,.nav-cta:hover,.cta-btn:hover{box-shadow:0 18px 55px #ff5b196e;filter:brightness(1.08)}
-.group-demo{isolation:isolate;box-shadow:0 32px 110px #0008,inset 0 1px #ffffff12}
-.group-demo:before{content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;background:radial-gradient(580px circle at var(--glow-x,85%) var(--glow-y,0%),#ff6a2022,transparent 65%);transition:opacity .3s}
-.group-switch button{position:relative;transition:background .3s,transform .3s,color .3s}
-.group-switch button[aria-selected=true]{transform:translateY(-2px)}
-.group-panel.active{animation:panelReveal .65s cubic-bezier(.16,1,.3,1)}
-@keyframes panelReveal{from{opacity:0;transform:translateY(22px) scale(.985)}to{opacity:1;transform:none}}
-.group-animation{transform-style:preserve-3d;transition:box-shadow .4s}
-.group-animation:hover{box-shadow:0 38px 100px #000d,0 0 70px #ff5b1924}
-.project,.logo-tile,.service,.client-row,.calc-panel,.group-demo{transition:transform .45s cubic-bezier(.16,1,.3,1),border-color .3s,box-shadow .45s}
-.service:hover,.logo-tile:hover{box-shadow:0 20px 50px #000a,0 0 30px #ff5b1915;border-color:#ff7c4966}
-.service .sicon{transition:transform .45s cubic-bezier(.16,1,.3,1),box-shadow .3s}
-.service:hover .sicon{transform:rotate(-9deg) scale(1.13);box-shadow:0 0 35px #ff5b194b}
-.title{transition:filter .5s}.reveal.show .title{filter:drop-shadow(0 0 16px #ff5b1914)}
-.logo-tile img,.client-row img{transition:transform .6s cubic-bezier(.16,1,.3,1)}
-.logo-tile:hover img,.client-row:hover img{transform:scale(1.07)}
-@media(min-width:900px){.group-demo{padding:48px}.showcase-hero{padding-bottom:35px}}
-@media(max-width:720px){#back-to-top{bottom:15px;left:13px;width:40px;height:40px}.group-demo{border-radius:22px}.hero-copy h1 .gradient{animation-duration:10s}}
-@media(prefers-reduced-motion:reduce){.hero-copy h1 .gradient,.micro,.primary:after,.nav-cta:after,.cta-btn:after{animation:none!important}.group-panel.active{animation:none!important}#back-to-top,.service .sicon{transition:none!important}}
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&family=JetBrains+Mono:wght@400;700&family=Space+Grotesk:wght@500;700&display=swap">
+  <link rel="stylesheet" href="css/style.css">
 
-/* Conversational storytelling v3 */
-.group-animation{position:relative;overflow:hidden}
-.group-animation .chat-top{position:relative}
-.group-animation .chat-top:after{content:"LIVE DEMO";font:700 9px 'Space Grotesk';letter-spacing:1.5px;color:#ffb58d;margin-inline-start:auto;opacity:.72}
-.group-animation .chat-bubble,.group-animation .chat-system,.group-animation .reaction{animation:none;opacity:0}
-.group-animation.playing .incoming{animation:dcMessage .7s .3s cubic-bezier(.16,1,.3,1) both}
-.group-animation.playing .outgoing{animation:dcMessage .7s 1.8s cubic-bezier(.16,1,.3,1) both}
-.group-animation.playing .reaction{animation:dcReaction .55s 2.65s cubic-bezier(.16,1,.3,1) both}
-.group-animation.playing .chat-system{animation:dcApproved .8s 3.6s cubic-bezier(.16,1,.3,1) both}
-.group-animation.playing .chat-system>span{animation:dcPop .55s 4.1s both}
-.group-animation.playing .chat-system strong{animation:dcNumber .55s 4.3s both}
-@keyframes dcMessage{0%{opacity:0;transform:translateY(24px) scale(.92);filter:blur(7px)}100%{opacity:1;transform:none;filter:blur(0)}}
-@keyframes dcReaction{0%{opacity:0;transform:translateY(15px) scale(.2) rotate(-15deg)}70%{opacity:1;transform:translateY(-3px) scale(1.18) rotate(4deg)}100%{opacity:1;transform:none}}
-@keyframes dcApproved{0%{opacity:0;transform:translateY(25px) scale(.9);filter:blur(8px)}70%{opacity:1;transform:translateY(-4px) scale(1.015);filter:blur(0)}100%{opacity:1;transform:none}}
-@keyframes dcPop{0%{transform:scale(.3)}60%{transform:scale(1.25)}100%{transform:scale(1)}}
-@keyframes dcNumber{0%{opacity:0;transform:translateX(-10px)}100%{opacity:1;transform:none}}
-.group-animation .chat-date{position:relative}
-.group-animation .chat-compose{background:linear-gradient(100deg,#111216,#19130f)}
-.chat-replay{display:inline-flex;gap:7px;align-items:center;margin:12px auto 0;padding:9px 15px;color:#ffc5a6;border:1px solid #ff774550;border-radius:999px;background:#ff5b1910;cursor:pointer;font:700 12px Tajawal}
-.chat-replay:hover{background:#ff5b1926}
-@media(prefers-reduced-motion:reduce){.group-animation .chat-bubble,.group-animation .chat-system,.group-animation .reaction{opacity:1!important;transform:none!important;animation:none!important}.group-animation.playing *{animation:none!important}}
-.group-panel[hidden]{display:none!important}.group-switch [role="tab"]{cursor:pointer;touch-action:manipulation}.group-switch [role="tab"]:focus-visible{outline:2px solid #ffae7c;outline-offset:3px}
-/* DROP CODE / CINEMATIC 2.0: composited motion only */
-.loader{background:radial-gradient(ellipse at 50% 42%,#301408 0%,#09090c 50%,#020203 100%);isolation:isolate}
-.loader:before{content:"";position:absolute;width:min(56vw,370px);aspect-ratio:1;border:1px solid #ff61243c;border-radius:50%;box-shadow:0 0 90px #ff591d25,inset 0 0 70px #ff591d15;animation:dcLoaderRing 3.6s ease-in-out infinite}
-.loader:after{content:"DROP CODE";position:absolute;top:calc(50% - 125px);font:800 clamp(20px,4vw,35px) 'Space Grotesk',sans-serif;letter-spacing:.25em;color:#fff;filter:drop-shadow(0 0 20px #ff6b37aa);animation:dcLoadBrand 1.4s ease-out both}
-.loader .load-in{position:relative;z-index:2;transform:translateY(56px)}
-@keyframes dcLoaderRing{50%{transform:scale(1.1) rotate(15deg);opacity:.75}}
-@keyframes dcLoadBrand{from{opacity:0;transform:translateY(20px);filter:blur(12px)}to{opacity:1;transform:none;filter:drop-shadow(0 0 20px #ff6b37aa)}}
-.showcase-hero .hero-copy>*{animation:dcHeroIn .9s cubic-bezier(.16,1,.3,1) both;will-change:auto}
-.showcase-hero .hero-copy>:nth-child(1){animation-delay:.12s}
-.showcase-hero .hero-copy>:nth-child(2){animation-delay:.28s}
-.showcase-hero .hero-copy>:nth-child(3){animation-delay:.48s}
-.showcase-hero .hero-copy>:nth-child(4){animation-delay:.64s}
-.showcase-hero .hero-copy>:nth-child(5){animation-delay:.78s}
-@keyframes dcHeroIn{from{opacity:0;transform:translateY(34px) scale(.975);filter:blur(7px)}to{opacity:1;transform:none;filter:blur(0)}}
-.showcase-hero{position:relative;isolation:isolate}
-.showcase-hero:before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(520px circle at var(--hero-x,50%) var(--hero-y,40%),rgba(255,87,26,.11),transparent 70%);transform:translateZ(0)}
-.group-demo{border-color:#ff743c37}
-.group-switch{box-shadow:0 12px 45px #0006}
-.chat-typing{display:flex;direction:ltr;align-items:center;gap:5px;align-self:flex-start;margin:2px 23px 0;padding:10px 15px;border-radius:16px;background:#242428;border:1px solid #ffffff15;opacity:0;transform:translateY(10px)}
-.chat-typing span{width:6px;height:6px;border-radius:50%;background:#ff9d71;animation:dcTyping .7s ease-in-out infinite alternate}
-.chat-typing span:nth-child(2){animation-delay:.18s}
-.chat-typing span:nth-child(3){animation-delay:.36s}
-.chat-typing small{margin-left:9px;color:#a8a8b0;font-size:10px}
-.group-animation.playing .chat-typing{animation:dcTypingPhase 1.1s .1s both}
-.group-animation.playing .incoming{animation-delay:1.15s}
-.group-animation.playing .outgoing{animation-delay:2.5s}
-.group-animation.playing .reaction{animation-delay:3.3s}
-.group-animation.playing .chat-system{animation-delay:4.15s}
-.group-animation.playing .chat-system>span{animation-delay:4.6s}
-.group-animation.playing .chat-system strong{animation-delay:4.75s}
-@keyframes dcTyping{to{transform:translateY(-4px);opacity:.45}}
-@keyframes dcTypingPhase{0%{opacity:0;transform:translateY(10px)}20%,75%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-6px)}}
-.reveal.show .logo-tile{animation:dcStagger .7s cubic-bezier(.16,1,.3,1) both}
-.reveal.show .logo-tile:nth-child(2n){animation-delay:.1s}
-.reveal.show .logo-tile:nth-child(3n){animation-delay:.2s}
-@keyframes dcStagger{from{opacity:0;transform:translateY(25px) scale(.97)}to{opacity:1;transform:none}}
-.project:hover{border-color:#ff81475c;box-shadow:0 26px 68px #000a,0 0 25px #ff682519}
-.service:hover{transform:translateY(-5px)}
-@media(max-width:720px){.loader:after{top:calc(50% - 115px)}.showcase-hero .hero-copy>*{animation-duration:.65s}.chat-typing{margin-inline:12px}}
-@media(prefers-reduced-motion:reduce){.loader:before,.loader:after,.showcase-hero .hero-copy>*,.chat-typing,.chat-typing span,.reveal.show .logo-tile{animation:none!important;opacity:1!important;transform:none!important;filter:none!important}.chat-typing{display:none!important}}
-
-/* Interactive product simulation */
-.sim-lab{margin-top:23px;border:1px solid #ff874a3b;background:linear-gradient(135deg,#1b130f,#0c0c10);border-radius:20px;padding:18px}
-.sim-lab-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px}.sim-lab-head b{font-size:16px}.sim-lab-head small{color:#aaa;font-size:11px}
-.sim-fields{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:15px 0}.sim-fields label{font-size:12px;color:#d7b6a4}.sim-fields select{display:block;width:100%;height:44px;margin-top:7px;border-radius:10px;border:1px solid #ffffff2b;background:#161619;color:#fff;padding:0 10px;font:inherit}
-.sim-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.sim-actions button,.sim-auto{min-height:42px;border-radius:11px;border:1px solid #ff804751;background:#ff5b1920;color:#fff;font:700 12px Tajawal;cursor:pointer;transition:background .2s,transform .2s}
-.sim-actions button:hover:not(:disabled),.sim-auto:hover{background:#ff5b194b;transform:translateY(-1px)}
-.sim-actions button:disabled{opacity:.35;cursor:not-allowed}
-.sim-actions button.sim-like:not(:disabled){background:#ff5b19;color:#120804}
-.sim-balance{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:14px 0;margin-top:10px;border-bottom:1px solid #ffffff15;font-size:12px}
-.sim-balance strong{font:700 19px 'Space Grotesk';color:#ffb181}.sim-status{color:#a7edae}
-.sim-auto{padding:9px 14px;margin-top:10px;background:#ffffff0b}
-.group-animation.manual .chat-typing,.group-animation.manual .chat-bubble,.group-animation.manual .reaction,.group-animation.manual .chat-system{animation:none!important;opacity:0;transform:translateY(10px)}
-.group-animation.manual[data-step="1"] .incoming,.group-animation.manual[data-step="2"] .incoming,.group-animation.manual[data-step="3"] .incoming,.group-animation.manual[data-step="4"] .incoming{opacity:1;transform:none;transition:opacity .4s,transform .4s}
-.group-animation.manual[data-step="2"] .outgoing,.group-animation.manual[data-step="3"] .outgoing,.group-animation.manual[data-step="4"] .outgoing{opacity:1;transform:none;transition:opacity .4s,transform .4s}
-.group-animation.manual[data-step="3"] .reaction,.group-animation.manual[data-step="3"] .chat-system{opacity:1;transform:none;transition:opacity .4s,transform .4s}
-.group-animation.manual[data-step="4"] .reaction{opacity:0}
-.group-animation.manual[data-step="4"] .chat-system{opacity:1;transform:none}.group-animation.manual[data-step="4"] .chat-system strong{color:#aaa}
-.sim-price-label{display:none}#panel-north .sim-price-label{display:block}
-@media(max-width:430px){.sim-fields{grid-template-columns:1fr}.sim-actions{grid-template-columns:1fr 1fr}}
-
-.compare-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.compare-card{padding:34px;border-radius:26px;border:1px solid #ffffff20;background:#101013;overflow:hidden;position:relative}.compare-card h3{font-size:clamp(25px,3vw,38px);margin:17px 0}.compare-card p{color:#aaa;line-height:1.9}.compare-after{background:radial-gradient(circle at 80% 15%,#ff5b192b,transparent 60%),#101013;border-color:#ff7a3e5c}.compare-lines{display:grid;gap:13px;margin-top:30px}.compare-lines span{padding:12px 15px;border-radius:12px;background:#ffffff07;color:#ddd}.compare-after .compare-lines span{border-right:2px solid #ff7030}@media(max-width:750px){.compare-grid{grid-template-columns:1fr}.compare-card{padding:25px}}
-
-/* DropCode interactive experience system */
-.dc-studio,.dc-builder{padding:90px 0;position:relative}.dc-lab-grid{display:grid;grid-template-columns:1.3fr .8fr;gap:22px}.dc-dashboard,.dc-phone-wrap,.dc-builder-box{background:linear-gradient(145deg,#141316,#0c0c0e);border:1px solid #ffffff1e;border-radius:28px;padding:27px;box-shadow:0 25px 70px #0008}.dc-dashboard{border-color:#ff641f49;background:radial-gradient(circle at 85% 0,#ff5b191a,transparent 52%),#101013}.dc-lab-title{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.dc-live{color:#ff965e;font:700 11px 'Space Grotesk';letter-spacing:1px}.dc-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:24px 0}.dc-metrics>div{padding:17px 14px;border-radius:16px;background:#ffffff08;border:1px solid #ffffff0e}.dc-metrics small,.dc-phone-balance small{display:block;color:#aaa;font-size:11px}.dc-metrics strong{display:inline-block;font:700 clamp(20px,3vw,29px) 'Space Grotesk';margin-top:12px}.dc-metrics em{font-size:11px;color:#f9a478;font-style:normal}.dc-steps{display:flex;gap:6px;flex-wrap:wrap}.dc-steps span{font-size:12px;padding:10px 12px;border-radius:100px;background:#ffffff0b;color:#aaa}.dc-steps span.active{background:#ff5b1930;color:#ffb68d;border:1px solid #ff5b195c}.dc-activity{min-height:74px;padding:20px 0;color:#bbb;font-size:13px;line-height:1.8}.dc-commands{display:flex;flex-wrap:wrap;gap:9px}.dc-commands button,.dc-role-switch button{border:1px solid #ff81474f;background:#ff5b1915;color:#fff;padding:11px 15px;border-radius:11px;cursor:pointer}.dc-commands button:hover,.dc-role-switch button.active{background:#ff5b1948}.dc-ledger{margin-top:18px;padding:17px;background:#08080b;border-radius:14px}.dc-ledger #dcLedgerRows{margin-top:12px;display:grid;gap:10px;font-size:12px;color:#bbb}.dc-ledger-row{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid #ffffff18;padding-bottom:9px}.dc-phone-wrap{display:flex;flex-direction:column;align-items:center}.dc-phone-wrap .dc-lab-title{width:100%}.dc-phone{direction:ltr;max-width:265px;width:100%;min-height:395px;border:7px solid #333137;border-radius:36px;background:#0b0b10;margin:22px auto 15px;box-shadow:0 25px 65px #0009,0 0 45px #ff5b1918;overflow:hidden}.dc-phone-notch{background:#353137;width:85px;height:15px;border-radius:0 0 15px 15px;margin:auto}.dc-phone-head{padding:15px;color:#ff8e51;font:700 12px 'Space Grotesk';display:flex;justify-content:space-between}.dc-phone-head span{color:#ccc;font-size:9px}.dc-phone-body{direction:rtl;padding:16px}.dc-phone-body>small{color:#f08e5b}.dc-phone-body h3{font-size:20px;margin:12px 0}.dc-phone-balance{padding:18px;border-radius:16px;background:linear-gradient(130deg,#ff5b19,#a9320c);margin-bottom:17px}.dc-phone-balance small{color:#fff9}.dc-phone-balance strong{font:700 25px 'Space Grotesk'}.dc-phone-card{display:flex;gap:8px;justify-content:space-between;background:#ffffff0c;padding:13px 9px;margin:7px 0;border-radius:10px;font-size:11px}.dc-phone-card b{color:#fca77b}.dc-phone-bottom{display:flex;justify-content:space-around;color:#b9754d;padding:7px}.dc-role-switch{display:flex;gap:9px}.dc-disclaimer{font-size:11px;color:#aaa;line-height:1.8}.dc-builder-box{display:grid;grid-template-columns:1.3fr .8fr;gap:35px}.dc-builder-form{display:grid;gap:15px}.dc-builder-form>label{font-weight:700}.dc-builder-form select,.dc-builder-form textarea{display:block;width:100%;margin-top:8px;background:#09090c;border:1px solid #ffffff2c;color:#fff;border-radius:12px;padding:13px;font:inherit}.dc-feature-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.dc-feature-grid label{padding:13px;background:#ffffff09;border:1px solid #ffffff17;border-radius:10px;cursor:pointer;font-size:12px}.dc-feature-grid input{accent-color:#ff5b19;margin-inline-end:7px}.dc-builder-result{padding:30px;border-radius:22px;background:radial-gradient(circle at top right,#ff5b1942,transparent 60%),#191012}.dc-builder-result h3{font-size:29px}.dc-builder-result p{line-height:1.9}.dc-builder-cta{display:block;text-align:center;padding:17px;border-radius:14px;background:#ff5b19;color:#150a05;font-weight:800;margin-top:23px}.dc-palette{position:fixed;inset:0;z-index:200;background:#000b;backdrop-filter:blur(14px);display:grid;place-items:start center;padding:14vh 15px 10px}.dc-palette[hidden]{display:none}.dc-palette-dialog{width:min(100%,560px);background:#171518;border:1px solid #ff794956;border-radius:22px;padding:20px;box-shadow:0 30px 100px #000}.dc-palette-title{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}.dc-palette-title button{background:none;border:0;color:#fff;font-size:26px;cursor:pointer}#dcPaletteInput{width:100%;border:1px solid #ffffff2b;background:#08080a;border-radius:12px;padding:15px;color:#fff;font:inherit}#dcPaletteResults{display:grid;gap:5px;margin-top:12px;max-height:330px;overflow:auto}.dc-pal-item{background:transparent;border:0;text-align:right;color:#eee;padding:12px;border-radius:9px;cursor:pointer}.dc-pal-item:hover,.dc-pal-item:focus{background:#ff5b1926}.dc-palette-trigger,.dc-sound{position:fixed;bottom:80px;left:20px;z-index:71;border:1px solid #ff77454c;background:#171419ed;color:#fff;padding:9px 11px;border-radius:12px;cursor:pointer;font:700 12px 'Space Grotesk'}.dc-sound{bottom:124px}.dc-secret{position:fixed;inset:0;z-index:250;background:#050507e8;display:grid;place-items:center;font:800 clamp(26px,7vw,76px) 'Space Grotesk';color:#ff7a38;letter-spacing:3px;text-align:center;animation:dcSecret .8s both}.dc-secret[hidden]{display:none}@keyframes dcSecret{from{opacity:0;transform:scale(1.1)}to{opacity:1;transform:none}}@media(min-width:900px) and (pointer:fine){.dc-dashboard,.dc-phone-wrap{transition:transform .3s,border-color .3s}.dc-dashboard:hover,.dc-phone-wrap:hover{border-color:#ff6b2675;transform:translateY(-5px)}}@media(max-width:810px){.dc-lab-grid,.dc-builder-box{grid-template-columns:1fr}.dc-studio,.dc-builder{padding:55px 0}}@media(max-width:430px){.dc-metrics{gap:6px}.dc-metrics>div{padding:12px 7px}.dc-metrics strong{font-size:18px}.dc-feature-grid{grid-template-columns:1fr}.dc-commands button{font-size:11px}.dc-palette-trigger{bottom:70px;left:10px}.dc-sound{bottom:110px;left:10px}}@media(prefers-reduced-motion:reduce){.dc-secret{animation:none!important}}
-
-.dc-showcase{padding:85px 0}.dc-gallery{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.dc-project-card{text-align:right;background:linear-gradient(140deg,#151318,#0a0a0d);border:1px solid #ffffff23;border-radius:20px;padding:14px;cursor:pointer;color:#fff;transition:transform .35s,border-color .35s,opacity .35s}.dc-project-card img{height:120px;width:100%;object-fit:contain;border-radius:13px;background:#090909}.dc-project-card strong{display:block;font-size:18px;margin-top:13px}.dc-project-card small{color:#999}.dc-gallery:has(.dc-project-card:hover) .dc-project-card:not(:hover){opacity:.6}.dc-project-card:hover,.dc-project-card.selected{transform:translateY(-6px);border-color:#ff692e91}.dc-project-detail{margin-top:14px;padding:20px;border:1px solid #ff682f3f;border-radius:17px;background:#ff5b190a}.dc-project-detail strong{font-size:23px}.dc-project-detail p{color:#bbb}.dc-project-detail a{color:#ff9d69;font-weight:700}.dc-compare-toggle{display:flex;justify-content:center;gap:9px;margin:20px 0}.dc-compare-toggle button{background:#ffffff10;border:1px solid #ffffff21;color:#fff;padding:12px 22px;border-radius:11px;cursor:pointer}.dc-compare-toggle button.active{background:#ff5b1940;border-color:#ff5b1970}@media(max-width:800px){.dc-gallery{grid-template-columns:repeat(2,minmax(0,1fr))}.dc-showcase{padding:50px 0}}@media(max-width:420px){.dc-project-card img{height:80px}.dc-project-card strong{font-size:14px}}
-
-.dc-flow{padding:65px 0}.dc-flow-track{display:flex;align-items:center;justify-content:space-between;gap:12px;direction:rtl}.dc-flow-track>i{font-size:30px;color:#ff7541;font-style:normal;animation:dcArrow 2.5s ease-in-out infinite}.dc-flow-node{flex:1;min-width:0;text-align:center;padding:24px 10px;background:radial-gradient(circle at 50% 0,#ff5b1922,transparent 72%),#111114;border:1px solid #ff8a4937;border-radius:22px}.dc-flow-node>span{display:block;font-size:34px;margin-bottom:15px}.dc-flow-node>b,.dc-flow-node small{display:block}.dc-flow-node small{color:#aaa;margin-top:9px}.dc-flow-note{color:#999;margin-top:12px;font-size:12px}@keyframes dcArrow{50%{opacity:.4;transform:translateX(-7px)}}@media(max-width:680px){.dc-flow-track{display:grid;grid-template-columns:1fr;gap:8px}.dc-flow-track>i{transform:rotate(-90deg);text-align:center}.dc-flow-node{padding:13px}.dc-flow-node>span{margin:0 0 4px}}@media(prefers-reduced-motion:reduce){.dc-flow-track>i{animation:none}}
-</style></head>
-<body class="lock"><div id="scroll-progress" aria-hidden="true"></div><button id="back-to-top" type="button" aria-label="العودة إلى أعلى الصفحة">↑</button><div class="loader" id="loader" role="status" aria-label="جارٍ فتح موقع دروب كود"><div class="load-in"><div class="load-top"><b>DROP CODE</b><span class="load-num" id="loadNum">00</span></div><div class="load-line"><i id="loadBar"></i></div></div></div><canvas id="particles"></canvas><div class="ambient a1"></div><div class="ambient a2"></div><div class="noise"></div><div class="cursor" id="cursor"></div><div class="cursor-dot" id="cursorDot"></div>
-<nav class="nav" id="nav"><div class="wrap navin"><a class="brand" href="#top"><span class="mark"><img class="brand-image" src="assets/dropcode-mark.webp" alt=""></span><span><b>دروب كود</b><small>DROP CODE</small></span></a><div class="links" id="links"><a href="#project-showcase">مشاريعنا</a><a href="#map">عملاؤنا</a><a href="#services">خدماتنا</a><a href="#process">كيف نعمل</a><a href="#group-demo">شرح القروبات</a></div><a class="nav-cta magnetic" href="#contact">ابدأ مشروعك</a><button class="menu" id="menu" aria-label="فتح القائمة">☰</button></div></nav>
-<main id="top">
-<div class="wrap hero hero-v2 showcase-hero">
-  <div class="hero-copy"><span class="micro"><i></i> من رسالة واتساب إلى جرد واضح</span><h1><span>كل حركة</span><br><span class="gradient">إلها حساب.</span></h1><p>دروب كود يبني أنظمة جرد وإدارة تفهم طريقة شغلك، وتحوّل الرسائل والتفاعلات إلى حركات مرتبة وسهلة المتابعة.</p><div class="hero-actions"><a class="primary magnetic" href="#demo">شوف كيف تشتغل</a><a class="ghost" href="#contact">احكي معنا عن مشروعك</a></div><div class="proofs"><div class="proof"><span>01</span><span><b>رسالة مفهومة</b><br>تتحول لحركة منظمة</span></div><div class="proof"><span>02</span><span><b>تفاعل واضح</b><br>وتأكيد ظاهر للجميع</span></div></div></div>
-  
-</div>
-<section id="group-demo"><div class="wrap"><div class="head reveal"><div><span class="kicker">LIVE WORKFLOW / 06</span><h2 class="title">من رسالة واتساب<br>إلى جرد محسوب.</h2></div><p class="desc">شاهد كيف تتحول الرسالة والتفاعل إلى عمولة واضحة. اختر نوع القروب لتعرف الفرق بين نظام عمّان ونظام الشمال.</p></div>
-<div class="group-demo reveal"><div class="group-switch" role="tablist" aria-label="نوع القروب"><button type="button" role="tab" id="tab-amman" aria-controls="panel-amman" aria-selected="true">🏙️ قروبات عمّان</button><button type="button" role="tab" id="tab-north" aria-controls="panel-north" aria-selected="false">🔴 قروبات الشمال</button></div>
-<div class="group-panel active" id="panel-amman" role="tabpanel" aria-labelledby="tab-amman"><div class="chat-frame group-animation" id="chatAmman" aria-label="مثال متحرك لطريقة تسجيل حركة من واتساب"><div class="chat-top"><div class="chat-avatar">DC</div><div><b>مجموعة التوصيل · عمّان</b><small><span></span> محادثة تجريبية</small></div><div class="chat-top-more">•••</div></div><div class="chat-date">اليوم · مثال توضيحي</div><div class="chat-typing" aria-hidden="true"><span></span><span></span><span></span><small>جاري كتابة الطلب...</small></div><div class="chat-messages"><div class="chat-bubble incoming msg-one"><small>كابتن أحمد</small><p>طبربور → الصويفية<br>توصيل · 3 د.أ</p><time>10:42</time></div><div class="chat-bubble outgoing msg-two"><p>تم</p><time>10:43</time><span class="reaction">👍 <b>1</b></span></div><div class="chat-system msg-three"><span>✓</span><div><b>تم احتساب الراكب</b><small>لايك 👍 · العمولة تسجلت</small></div><strong>+0.25</strong></div></div><div class="chat-compose"><span>اكتب رسالة…</span><b>＋</b><b class="send-dot">➤</b></div><div class="chat-caption"><span class="live-dot"></span> الأنيميشن يشرح الخطوات تلقائيًا</div><button class="chat-replay" type="button" aria-label="إعادة تشغيل محاكاة المحادثة">↻ إعادة المشهد</button></div><div class="demo-explain"><span class="kicker">AMMAN GROUPS</span><h3>كل تفاعل محسوب،<br>وكل طلب واضح.</h3><p>يقرأ النظام رسالة الطلب ويحدد نوعها، ثم يسجّل العمولة عند التفاعل المعتمد.</p><div class="demo-points"><div class="demo-point"><i>01</i><span>الرسالة العادية تُحسب راكبًا: <b>0.25 دينار لكل 👍</b>.</span></div><div class="demo-point"><i>02</i><span>الإيموجيات من 1️⃣ إلى 🔟: <b>كل رقم × 0.25 دينار</b>.</span></div><div class="demo-point"><i>03</i><span>مثال: 2️⃣ = <b>0.50 دينار</b>، و🔟 = <b>2.50 دينار</b>؛ إزالة التفاعل تلغي احتسابه.</span></div></div><div class="sim-lab" aria-label="جرّب محاكاة الطلبات"><div class="sim-lab-head"><b>⚡ جرّب النظام بنفسك</b><small>تجربة توضيحية مستقلة، لا تتصل بواتساب أو أرصدة حقيقية</small></div><div class="sim-fields"><label>التفاعل المعتمد<select class="sim-kind"><option value="like">👍 · 0.25 د.أ</option><option value="1">1️⃣ · 0.25 د.أ</option><option value="2">2️⃣ · 0.5 د.أ</option><option value="3">3️⃣ · 0.75 د.أ</option><option value="4">4️⃣ · 1 د.أ</option><option value="5">5️⃣ · 1.25 د.أ</option><option value="6">6️⃣ · 1.5 د.أ</option><option value="7">7️⃣ · 1.75 د.أ</option><option value="8">8️⃣ · 2 د.أ</option><option value="9">9️⃣ · 2.25 د.أ</option><option value="10">🔟 · 2.5 د.أ</option></select></label><label class="sim-price-label">سعر الطلب<select class="sim-price"><option value="15">15 دينار</option><option value="20" selected>20 دينار</option><option value="25">25 دينار</option><option value="30">30 دينار</option><option value="35">35 دينار</option></select></label></div><div class="sim-actions"><button type="button" class="sim-start">1 · إرسال الطلب</button><button type="button" class="sim-done" disabled>2 · تم</button><button type="button" class="sim-like" disabled>3 · اعتماد التفاعل</button><button type="button" class="sim-undo" disabled>↶ إزالة اللايك</button></div><div class="sim-balance" aria-live="polite"><span>الرصيد التجريبي: <strong class="sim-balance-value">10.000</strong> د.أ</span><span class="sim-status">اختر وابدأ التجربة</span></div><button type="button" class="sim-auto">▶ شاهد الأنيميشن التلقائي</button></div><div class="demo-note">المثال للتوضيح فقط، ولا يرسل طلبات واتساب فعلية.</div></div></div>
-<div class="group-panel" id="panel-north" role="tabpanel" aria-labelledby="tab-north" hidden><div class="chat-frame group-animation" id="chatNorth" aria-label="مثال متحرك لطريقة تسجيل حركة من واتساب"><div class="chat-top"><div class="chat-avatar">DC</div><div><b>مجموعة العزوة · الشمال</b><small><span></span> محادثة تجريبية</small></div><div class="chat-top-more">•••</div></div><div class="chat-date">اليوم · مثال توضيحي</div><div class="chat-typing" aria-hidden="true"><span></span><span></span><span></span><small>جاري كتابة الطلب...</small></div><div class="chat-messages"><div class="chat-bubble incoming msg-one"><small>كابتن محمد</small><p>السعر 20<br>طلب من إربد إلى عمّان</p><time>10:42</time></div><div class="chat-bubble outgoing msg-two"><p>تم</p><time>10:43</time><span class="reaction">👍 <b>1</b></span></div><div class="chat-system msg-three"><span>✓</span><div><b>تم احتساب وحدات الطلب</b><small>لايك 👍 · الوحدات تسجلت</small></div><strong>4 وحدات</strong></div></div><div class="chat-compose"><span>اكتب رسالة…</span><b>＋</b><b class="send-dot">➤</b></div><div class="chat-caption"><span class="live-dot"></span> الأنيميشن يشرح الخطوات تلقائيًا</div><button class="chat-replay" type="button" aria-label="إعادة تشغيل محاكاة المحادثة">↻ إعادة المشهد</button></div><div class="demo-explain"><span class="kicker">NORTH GROUPS</span><h3>قيمة الطلب تحدد<br>وحدات الجرد.</h3><p>في قروبات الشمال، النظام لا يتعامل مع الطلب كراكب واحد دائمًا؛ يعتمد عدد الوحدات على قيمة الطلب وقواعده المخصصة.</p><div class="demo-points"><div class="demo-point"><i>01</i><span>تحويل قيمة الطلب إلى وحدات وفق قواعد الشمال.</span></div><div class="demo-point"><i>02</i><span>عمولة الوحدة: <b>0.75 دينار للراكب</b> أو <b>1 دينار للأوردر</b>.</span></div><div class="demo-point"><i>03</i><span>👍 فقط يُعتمد؛ الأرقام غير المسجلة تبقى معلّقة حتى التسجيل.</span></div></div><div class="sim-lab" aria-label="جرّب محاكاة الطلبات"><div class="sim-lab-head"><b>⚡ جرّب النظام بنفسك</b><small>تجربة توضيحية مستقلة، لا تتصل بواتساب أو أرصدة حقيقية</small></div><div class="sim-fields"><label>نوع الطلب<select class="sim-kind"><option value="rider">راكب · 0.75 د.أ</option><option value="order">أوردر · 1.00 د.أ</option></select></label><label class="sim-price-label">سعر الطلب<select class="sim-price"><option value="15">15 دينار</option><option value="20" selected>20 دينار</option><option value="25">25 دينار</option><option value="30">30 دينار</option><option value="35">35 دينار</option></select></label></div><div class="sim-actions"><button type="button" class="sim-start">1 · إرسال الطلب</button><button type="button" class="sim-done" disabled>2 · تم</button><button type="button" class="sim-like" disabled>3 · 👍 اعتماد</button><button type="button" class="sim-undo" disabled>↶ إزالة اللايك</button></div><div class="sim-balance" aria-live="polite"><span>الرصيد التجريبي: <strong class="sim-balance-value">10.000</strong> د.أ</span><span class="sim-status">اختر وابدأ التجربة</span></div><button type="button" class="sim-auto">▶ شاهد الأنيميشن التلقائي</button></div><div class="demo-note">المثال يشرح الوحدات، وليس رصيدًا نهائيًا. يُطبّق النظام قواعد الاستثناءات والتعديلات المعتمدة.</div></div></div>
-</div></div></section>
-<div class="ticker"><div class="ticker-track"><span>WHATSAPP TO INVENTORY</span><span>SMART ACCOUNTING</span><span>MADE FOR YOUR WORKFLOW</span><span>JORDAN · DROP CODE</span><span>WHATSAPP TO INVENTORY</span><span>SMART ACCOUNTING</span><span>MADE FOR YOUR WORKFLOW</span><span>JORDAN · DROP CODE</span></div></div>
-
-<section id="map" class="clients-section"><div class="wrap"><div class="head reveal"><div><span class="kicker">PROJECTS ACROSS JORDAN / 02</span><h2 class="title">خريطة شغلنا.</h2></div><p class="desc">أنظمة وعلامات اشتغلنا عليها ضمن عائلة Drop Code. اضغط على أي اسم لتحديده على الخريطة.</p></div><div class="clients-layout"><div class="map-wrap reveal"><div class="map-glow"></div><svg class="jordan" viewBox="0 0 360 620" role="img" aria-label="رسم توضيحي لخريطة الأردن"><path d="M119 18 250 31 274 76 251 119 266 168 238 219 268 268 246 325 280 381 253 430 272 487 235 531 219 599 145 582 121 525 83 481 105 429 71 374 93 319 70 267 97 211 75 159 105 108 88 56Z"/><path d="m122 120 105 45M99 215l140 21M95 318l151 9M107 431l137-7M126 524l104-16" opacity=".35"/></svg><button class="map-logo map-p1" data-client="tiger" aria-label="تحديد TiGER X25"><img src="assets/tiger-x25.webp" alt=""></button><button class="map-logo map-p2" data-client="click" aria-label="تحديد Click Plus"><img src="assets/click-plus-jordan.webp" alt=""></button><button class="map-logo map-p3" data-client="abshir" aria-label="تحديد أبشر"><img src="assets/abshir.webp" alt=""></button><button class="map-logo map-p4" data-client="fahd" aria-label="تحديد علامة الفهد"><img src="assets/fahd-club.webp" alt=""></button><button class="map-logo map-p5" data-client="gold" aria-label="تحديد Super Gold"><img src="assets/super-gold.webp" alt=""></button><button class="map-logo map-p6" data-client="dreamex" aria-label="تحديد Dreamex"><img src="assets/dreamex-jordan.webp" alt=""></button><button class="map-logo map-p7" data-client="dropoff" aria-label="تحديد Drop Off"><img src="assets/dropoff-mark.webp" alt=""></button><div class="map-note">الأردن <span>·</span> أنظمة بهوية محلية</div></div><div class="client-list reveal"><button class="client-row active" data-client="tiger"><img src="assets/tiger-x25.webp" alt=""><span><b>TiGER X25</b><small>نظام جرد وإدارة للكباتن</small></span><em>01</em></button><button class="client-row" data-client="click"><img src="assets/click-plus-jordan.webp" alt=""><span><b>Click Plus</b><small>نظام جرد تلقائي</small></span><em>02</em></button><button class="client-row" data-client="abshir"><img src="assets/abshir.webp" alt=""><span><b>أبشر</b><small>جرد وحسابات تشغيلية</small></span><em>03</em></button><button class="client-row" data-client="fahd"><img src="assets/fahd-club.webp" alt=""><span><b>علامة الفهد</b><small>هوية ومجتمع كباتن</small></span><em>04</em></button><button class="client-row" data-client="gold"><img src="assets/super-gold.webp" alt=""><span><b>Super Gold</b><small>مجموعة كباتن</small></span><em>05</em></button><button class="client-row" data-client="dreamex"><img src="assets/dreamex-jordan.webp" alt=""><span><b>Dreamex</b><small>هوية وتجربة توصيل</small></span><em>06</em></button><button class="client-row" data-client="dropoff"><img src="assets/dropoff-mark.webp" alt=""><span><b>Drop Off</b><small>خدمات التوصيل</small></span><em>07</em></button></div></div></div></section>
-
-<section><div class="wrap"><div class="head reveal"><div><span class="kicker">BRANDS & PROJECTS / 01</span><h2 class="title">كل مشروع…<br>إله شخصيته.</h2></div><p class="desc">مجموعة من العلامات والمشاريع اللي اشتغلنا عليها. كل هوية إلها لونها وقصتها وتجربتها.</p></div><div class="logos reveal"><div class="logo-tile" style="--brand:#ff5a1f"><img src="assets/dropcode-mark.webp" alt="Drop Code"></div><div class="logo-tile" style="--brand:#168cff"><img src="assets/dropoff-mark.webp" alt="Drop Off"></div><div class="logo-tile" style="--brand:#ff7a00"><img src="assets/click-plus-jordan.webp" alt="Click Plus Jordan"></div><div class="logo-tile" style="--brand:#d4a43d"><img src="assets/super-gold.webp" alt="Super Gold"></div><div class="logo-tile" style="--brand:#d3232a"><img src="assets/dreamex-jordan.webp" alt="Dreamex"></div><div class="logo-tile" style="--brand:#ee5a48"><img src="assets/fahd-club.webp" alt="علامة الفهد"></div><div class="logo-tile" style="--brand:#ff721b"><img src="assets/tiger-x25.webp" alt="TiGER X25"></div><div class="logo-tile" style="--brand:#c31929"><img src="assets/abshir.webp" alt="أبشر"></div></div></div></section>
-
-<section id="services"><div class="wrap"><div class="head reveal"><div><span class="kicker">WHAT WE DO / 04</span><h2 class="title">من الفكرة<br>إلى التشغيل.</h2></div><p class="desc">نغطي الرحلة كاملة: نفهم العمل، نصمم التجربة، نبني النظام، ونبقى معك بعد الإطلاق.</p></div><div class="services"><article class="service hot reveal" data-n="01"><div class="sicon">⌘</div><h3>أنظمة إدارة مخصصة</h3><p>لوحات إدارة ومحاسبة وتشغيل مصممة على خطوات عملك وليست قالبًا عامًا.</p></article><article class="service reveal" data-n="02"><div class="sicon">◉</div><h3>أتمتة واتساب</h3><p>قراءة الرسائل والتفاعلات وربطها بالجرد والحركات والإشعارات لحظيًا.</p></article><article class="service reveal" data-n="03"><div class="sicon">◫</div><h3>واجهات وتجربة مستخدم</h3><p>تجارب سريعة وواضحة ومبهرة تعمل على الهاتف والكمبيوتر بكل دقة.</p></article><article class="service reveal" data-n="04"><div class="sicon">↯</div><h3>أداء وتحمل ضغط</h3><p>هندسة للنمو وقواعد بيانات مرتبة ومراقبة تمنع المشاكل قبل أن تكبر.</p></article><article class="service reveal" data-n="05"><div class="sicon">◇</div><h3>هوية رقمية متكاملة</h3><p>شعار وألوان وحركات ونبرة بصرية تجعل نظامك معروفًا من أول نظرة.</p></article><article class="service hot reveal" data-n="06"><div class="sicon">∞</div><h3>تطوير ودعم مستمر</h3><p>إضافات وتحسينات ونسخ احتياطية بعد الإطلاق حتى يبقى نظامك حاضرًا.</p></article></div></div></section>
-<section><div class="wrap"><div class="numbers reveal"><div class="number"><b>01</b><span>نفهم طريقة شغلك</span></div><div class="number"><b>02</b><span>نصمم تجربة مناسبة</span></div><div class="number"><b>03</b><span>نبني ونختبر</span></div><div class="number"><b>04</b><span>نطلق ونطوّر</span></div></div></div></section>
-<section id="process"><div class="wrap"><div class="head reveal"><div><span class="kicker">OUR PROCESS / 05</span><h2 class="title">شغل مرتب.<br>نتيجة واضحة.</h2></div><p class="desc">لا نبدأ بالكود قبل أن نفهم شغلك. كل مرحلة تبني على السابقة حتى تصل لنسخة تثق بها.</p></div><div class="flow"><article class="flow-step reveal"><span class="flow-num">01</span><h3>نفهم العمل</h3><p>نجمع القواعد والمشاكل والهدف الحقيقي من النظام.</p></article><article class="flow-step reveal"><span class="flow-num">02</span><h3>نصمم التجربة</h3><p>نرسم اللوحات والمسارات بالشكل الأسهل للمستخدم.</p></article><article class="flow-step reveal"><span class="flow-num">03</span><h3>نبني ونختبر</h3><p>تطوير سريع مع فحص الحسابات والهاتف والأداء.</p></article><article class="flow-step reveal"><span class="flow-num">04</span><h3>نطلق ونطوّر</h3><p>تشغيل فعلي ومتابعة وتحديثات مع نمو المشروع.</p></article></div></div></section>
-<section id="studio" class="dc-studio"><div class="wrap"><div class="head reveal"><div><span class="kicker">DROP CODE / EXPERIENCE LAB</span><h2 class="title">مش بس تشوف النظام.<br>جرّبه بنفسك.</h2></div><p class="desc">استكشف رحلة الطلب، ولوحة الجرد، ومعاينة هاتفية، ثم جهّز طلب مشروعك.</p></div><div class="dc-lab-grid"><article class="dc-dashboard reveal"><div class="dc-lab-title"><span class="dc-live">● LIVE SIMULATION</span><b>لوحة الجرد المباشرة</b></div><div class="dc-metrics"><div><small>الرصيد التجريبي</small><strong id="liveBalance">10.000</strong><em>د.أ</em></div><div><small>الطلبات المعتمدة</small><strong id="liveOrders">0</strong></div><div><small>العمولة الأخيرة</small><strong id="liveCommission">0.000</strong><em>د.أ</em></div></div><div class="dc-steps" id="liveSteps"><span class="active">① رسالة</span><span>② تم</span><span>③ تفاعل</span><span>④ احتساب</span></div><div class="dc-activity" id="liveActivity" aria-live="polite">جرّب محاكاة عمّان أو الشمال في الأعلى لتشوف التحديث هون مباشرة.</div><div class="dc-commands"><button type="button" data-dc-go="group-demo">💬 جرّب واتساب</button><button type="button" id="dcShowStatement">📄 كشف تجريبي</button><button type="button" id="dcResetLedger">↶ تصفير التجربة</button></div><div class="dc-ledger" id="dcLedger" hidden><b>كشف العمليات التجريبي</b><div id="dcLedgerRows">لا يوجد طلبات بعد.</div></div></article><article class="dc-phone-wrap reveal"><div class="dc-lab-title"><span class="dc-live">● UI PREVIEW</span><b>معاينة لوحة النظام</b></div><div class="dc-phone"><div class="dc-phone-notch"></div><div class="dc-phone-head">DROP CODE <span>9:41 ●●●</span></div><div class="dc-phone-body"><small id="dcPhoneRole">لوحة الكابتن</small><h3 id="dcPhoneTitle">أهلاً في نظامك</h3><div class="dc-phone-balance"><small>رصيد المحاكاة</small><strong id="dcPhoneBalance">10.000 د.أ</strong></div><div class="dc-phone-card">📦 <span>الطلبات المعتمدة</span><b id="dcPhoneOrders">0</b></div><div class="dc-phone-card">✅ <span>آخر حركة</span><b id="dcPhoneLast">بانتظار طلب</b></div></div><div class="dc-phone-bottom"><span>⌂</span><span>▤</span><span>◉</span></div></div><div class="dc-role-switch"><button class="active" data-role="captain" type="button">👤 كابتن</button><button data-role="admin" type="button">🛡️ إدارة</button></div><p class="dc-disclaimer">تصميم توضيحي مستقل وليس شاشة فعلية من حساب عميل.</p></article></div></div></section>
-<section id="data-flow" class="dc-flow"><div class="wrap"><div class="head reveal"><div><span class="kicker">HOW AUTOMATION MOVES</span><h2 class="title">من الرسالة.<br>للنظام. للنتيجة.</h2></div><p class="desc">رحلة توضيحية مبسطة تشرح كيف تتحول حركة القروب إلى بيانات قابلة للمراجعة.</p></div><div class="dc-flow-track reveal"><div class="dc-flow-node"><span>💬</span><b>رسالة واتساب</b><small>طلب جديد</small></div><i>←</i><div class="dc-flow-node"><span>⚡</span><b>معالجة التفاعل</b><small>تم + إيموجي</small></div><i>←</i><div class="dc-flow-node"><span>🗃️</span><b>تسجيل الحركة</b><small>قواعد الجرد</small></div><i>←</i><div class="dc-flow-node"><span>📊</span><b>لوحة الكابتن</b><small>عمولة وكشف</small></div></div><div class="dc-flow-note">كل المراحل هنا توضيحية؛ ليست عرضاً لطلبات حية أو بيانات أشخاص.</div></div></section><section id="project-showcase" class="dc-showcase"><div class="wrap"><div class="head reveal"><div><span class="kicker">PROJECT SPOTLIGHT / EXPLORE</span><h2 class="title">مشاريعنا.<br>لكل واحد قصة.</h2></div><p class="desc">استكشف لمحة من أنظمة DropCode، واختر المشروع لتشوف فكرته.</p></div><div class="dc-gallery"><button class="dc-project-card" type="button" data-p-name="TiGER X25" data-p-desc="نظام جرد للكباتن مع تتبع الطلبات والعمولات." data-p-img="assets/tiger-x25.webp"><img loading="lazy" src="assets/tiger-x25.webp" alt="شعار TiGER X25"><strong>TiGER X25</strong><small>نظام جرد</small></button><button class="dc-project-card" type="button" data-p-name="العزوة" data-p-desc="إدارة جرد وعمولات قروبات الشمال." data-p-img="assets/abshir.webp"><img loading="lazy" src="assets/abshir.webp" alt="شعار العزوة"><strong>العزوة</strong><small>إدارة قروبات</small></button><button class="dc-project-card" type="button" data-p-name="Drop Off" data-p-desc="منصة لإدارة أعمال التوصيل والكباتن والمتاجر." data-p-img="assets/drop-off.webp"><img loading="lazy" src="assets/drop-off.webp" alt="شعار Drop Off"><strong>Drop Off</strong><small>إدارة التوصيل</small></button><button class="dc-project-card" type="button" data-p-name="Click Plus" data-p-desc="واجهات مخصصة للإدارة والكباتن ونظام متابعة الجرد." data-p-img="assets/click-plus.webp"><img loading="lazy" src="assets/click-plus.webp" alt="شعار Click Plus"><strong>Click Plus</strong><small>منصة تشغيل</small></button></div><div class="dc-project-detail" id="dcProjectDetail" aria-live="polite"><strong id="dcProjectName">TiGER X25</strong><p id="dcProjectDesc">نظام جرد للكباتن مع تتبع الطلبات والعمولات.</p><a href="#system-builder">بدك نظام مشابه؟ جهّز طلبك ↗</a></div></div></section><section id="system-builder" class="dc-builder"><div class="wrap"><div class="head reveal"><div><span class="kicker">BUILD YOUR SYSTEM</span><h2 class="title">صمّم نظامك<br>على مقاس شغلك.</h2></div><p class="desc">حدد نوع مشروعك والميزات اللي تحتاجها، ونجهز لك رسالة طلب واضحة لواتساب. السعر النهائي يُحدد بعد دراسة المتطلبات.</p></div><div class="dc-builder-box reveal"><div class="dc-builder-form"><label>نوع المشروع<select id="dcProjectType"><option>نظام جرد وعمولات</option><option>شركة توصيل وإدارة كباتن</option><option>متجر أو منصة طلبات</option><option>لوحة إدارة مخصصة</option><option>تطبيق وموقع تعريفي</option></select></label><label>الميزات المطلوبة</label><div class="dc-feature-grid"><label><input type="checkbox" value="ربط واتساب" checked> ربط واتساب</label><label><input type="checkbox" value="لوحة إدارة" checked> لوحة إدارة</label><label><input type="checkbox" value="حسابات كباتن"> حسابات كباتن</label><label><input type="checkbox" value="تقارير وPDF"> تقارير وPDF</label><label><input type="checkbox" value="إشعارات"> إشعارات</label><label><input type="checkbox" value="متابعة وخرائط"> متابعة وخرائط</label><label><input type="checkbox" value="تطبيق هاتف"> تطبيق هاتف</label><label><input type="checkbox" value="تصميم هوية"> تصميم هوية</label></div><label>تفاصيل إضافية<textarea id="dcBrief" rows="3" placeholder="احكيلنا باختصار شو بدك النظام يعمل..."></textarea></label></div><aside class="dc-builder-result"><span class="kicker">PROJECT BRIEF / READY</span><h3>فكرتك، جاهزة للنقاش.</h3><p id="dcBriefPreview">نظام جرد وعمولات — ربط واتساب، لوحة إدارة.</p><p class="dc-disclaimer">لا يوجد سعر تلقائي غير موثوق. بنرسل تفاصيلك عشان تحصل على عرض مناسب.</p><a id="dcWhatsAppBrief" class="dc-builder-cta" href="https://wa.me/962791579870" target="_blank" rel="noopener noreferrer">أرسل طلبك عبر واتساب ↗</a></aside></div></div></section>
-<div id="dcSecret" class="dc-secret" aria-live="polite" hidden>CODE THE FUTURE ⚡</div><section id="before-after" class="compare-section"><div class="wrap"><div class="head reveal"><div><span class="kicker">WHY DROP CODE / 07</span><h2 class="title">من الفوضى<br>إلى الوضوح.</h2></div><p class="desc">شوف الفرق بين متابعة الطلبات يدوياً وتجربة أتمتة مصممة لطريقة شغلك.</p></div><div class="compare-grid"><article class="compare-card compare-before reveal"><span class="kicker">BEFORE / قبل</span><h3>جرد يدوي</h3><p>رسائل متفرقة، جمع أرقام يدوي، صعوبة مراجعة التفاعلات واحتمال نسيان الطلبات.</p><div class="compare-lines"><span>✕ مراجعة الرسائل واحدة واحدة</span><span>✕ مطابقة الطلبات يدوياً</span><span>✕ وقت أطول للوصول للنتيجة</span></div></article><article class="compare-card compare-after reveal"><span class="kicker">AFTER / مع DROP CODE</span><h3>حركة محسوبة وواضحة</h3><p>تسلسل محدد للطلب والاعتماد، كشف حساب قابل للمراجعة، وواجهة مرتبة للكباتن والإدارة.</p><div class="compare-lines"><span>✓ تتبع التفاعل والطلب</span><span>✓ كشف حساب أكثر وضوحاً</span><span>✓ تجربة تناسب الهاتف والكمبيوتر</span></div></article></div></div></section>
-<section id="contact"><div class="wrap"><div class="cta reveal"><div><h2>عندك فكرة؟<br>خلّيها تتحرك.</h2><p>احكِ لنا عن مشروعك، وسنحوّله إلى نظام قوي يحمل اسمك وهويتك.</p></div><a class="cta-btn magnetic" href="https://wa.me/962791579870?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%20Drop%20Code%D8%8C%20%D8%B9%D9%86%D8%AF%D9%8A%20%D9%81%D9%83%D8%B1%D8%A9%20%D9%85%D8%B4%D8%B1%D9%88%D8%B9" target="_blank" rel="noopener">ابدأ مشروعك على واتساب</a></div></div></section></main>
-<footer><div class="wrap"><div class="foot"><div><div class="brand"><span class="mark"><img class="brand-image" src="assets/dropcode-mark.webp" alt=""></span><span><b>دروب كود</b><small>DROP CODE</small></span></div><p>نصنع أنظمة رقمية قوية بهوية واضحة وأداء موثوق وتجربة تستحق أن تُستخدم كل يوم.</p></div><div><h4>تصفّح</h4><a href="#map">خريطة المشاريع</a><a href="#map">خريطة العملاء</a><a href="#services">خدماتنا</a></div><div><h4>تواصل</h4><a href="https://wa.me/962791579870">WhatsApp</a><a href="mailto:info@dropcodejo.com">info@dropcodejo.com</a></div></div><div class="copy"><span>© 2026 Drop Code. جميع الحقوق محفوظة.</span><span>Designed & Developed by Yahya Saeed</span></div></div></footer>
-<script>
-/* Independent loading guard, deliberately separate from animation code. */
-window.__dropcodeUnlock=function(){
- const l=document.getElementById('loader');
- if(l){l.classList.add('done');l.setAttribute('aria-hidden','true')}
- document.body.classList.remove('lock');
-};
-window.setTimeout(window.__dropcodeUnlock,3800);
-window.addEventListener('load',()=>window.setTimeout(window.__dropcodeUnlock,700),{once:true});
-</script>
-<script>
-
-// Isolated tab switch: works even if unrelated visual effects fail.
-(function initGroupTabs(){
-  const tabs=[...document.querySelectorAll('.group-switch [role="tab"]')];
-  const panels=tabs.map(tab=>document.getElementById(tab.getAttribute('aria-controls')));
-  function activate(index,focus){
-    if(index<0||index>=tabs.length||!panels[index])return;
-    tabs.forEach((tab,i)=>{
-      const selected=i===index;
-      tab.setAttribute('aria-selected',String(selected));
-      tab.tabIndex=selected?0:-1;
-      if(panels[i]){
-        panels[i].hidden=!selected;
-        panels[i].classList.toggle('active',selected);
-        panels[i].setAttribute('aria-hidden',String(!selected));
-      }
-    });
-    if(focus)tabs[index].focus();
-    const chat=panels[index].querySelector('.group-animation');
-    if(chat&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
-      chat.classList.remove('playing');
-      void chat.offsetWidth;
-      chat.classList.add('playing');
-    }
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    "name": "Drop Code",
+    "alternateName": "دروب كود",
+    "url": "https://info.dropcodejo.com/",
+    "logo": "https://info.dropcodejo.com/assets/icon-512.png",
+    "telephone": "+962794444120",
+    "slogan": "منبني السوفتوير قطعة قطعة",
+    "areaServed": "Worldwide",
+    "address": { "@type": "PostalAddress", "addressCountry": "JO" }
   }
-  tabs.forEach((tab,i)=>{
-    tab.addEventListener('click',()=>activate(i,false));
-    tab.addEventListener('keydown',e=>{
-      if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
-        e.preventDefault();activate((i+(e.key==='ArrowLeft'?1:-1)+tabs.length)%tabs.length,true);
-      }else if(e.key==='Home'||e.key==='End'){
-        e.preventDefault();activate(e.key==='Home'?0:tabs.length-1,true);
-      }
-    });
-  });
-  activate(0,false);
-})();
+  </script>
+  <script>document.documentElement.classList.add('js');</script>
+</head>
+<body>
 
-const $=s=>document.querySelector(s),qsa=s=>document.querySelectorAll(s);const loader=$('#loader'),loadNum=$('#loadNum'),loadBar=$('#loadBar');
-let progress=0;const timer=setInterval(()=>{
- progress=Math.min(100,progress+Math.max(3,Math.ceil((100-progress)/5)));
- if(loadNum)loadNum.textContent=String(progress).padStart(2,'0');
- if(loadBar)loadBar.style.width=progress+'%';
- if(progress>=100){clearInterval(timer);window.setTimeout(()=>window.__dropcodeUnlock?.(),190)}
-},35);
-const nav=$('#nav'),links=$('#links');addEventListener('scroll',()=>nav.classList.toggle('scrolled',scrollY>30),{passive:true});$('#menu').onclick=()=>links.classList.toggle('open');qsa('#links a').forEach(a=>a.onclick=()=>links.classList.remove('open'));
-function count(el){if(el.dataset.done)return;el.dataset.done=1;const n=+el.dataset.target,s=performance.now();function go(t){const p=Math.min((t-s)/1300,1);el.textContent=Math.round(n*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(go)}requestAnimationFrame(go)}const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;e.target.classList.add('show');e.target.querySelectorAll?.('.counter').forEach(count);if(e.target.classList.contains('counter'))count(e.target);io.unobserve(e.target)}),{threshold:.16});qsa('.reveal,.counter').forEach(x=>io.observe(x));
-const cursor=$('#cursor'),dot=$('#cursorDot');addEventListener('pointermove',e=>{cursor.style.left=dot.style.left=e.clientX+'px';cursor.style.top=dot.style.top=e.clientY+'px'});qsa('a,button,.project').forEach(x=>{x.onmouseenter=()=>cursor.classList.add('big');x.onmouseleave=()=>cursor.classList.remove('big')});qsa('.magnetic').forEach(x=>{x.onpointermove=e=>{const r=x.getBoundingClientRect();x.style.transform=`translate(${(e.clientX-r.left-r.width/2)*.12}px,${(e.clientY-r.top-r.height/2)*.15}px)`};x.onpointerleave=()=>x.style.transform=''});
-if(matchMedia('(pointer:fine)').matches)qsa('.tilt').forEach(x=>{x.onpointermove=e=>{const r=x.getBoundingClientRect(),a=(e.clientX-r.left)/r.width-.5,b=(e.clientY-r.top)/r.height-.5;x.style.transform=`perspective(900px) rotateY(${a*5}deg) rotateX(${-b*5}deg)`};x.onpointerleave=()=>x.style.transform=''});
-const canvas=$('#particles'),ctx=canvas.getContext('2d');let pts=[],dpr=Math.min(devicePixelRatio,2);function resize(){canvas.width=innerWidth*dpr;canvas.height=innerHeight*dpr;canvas.style.width=innerWidth+'px';canvas.style.height=innerHeight+'px';ctx.setTransform(dpr,0,0,dpr,0,0);pts=Array.from({length:Math.min(75,Math.max(26,innerWidth/18))},()=>({x:Math.random()*innerWidth,y:Math.random()*innerHeight,vx:(Math.random()-.5)*.16,vy:(Math.random()-.5)*.16,r:Math.random()*1.5+.4}))}function draw(){ctx.clearRect(0,0,innerWidth,innerHeight);for(const p of pts){p.x+=p.vx;p.y+=p.vy;if(p.x<0||p.x>innerWidth)p.vx*=-1;if(p.y<0||p.y>innerHeight)p.vy*=-1;ctx.fillStyle='#ff78376b';ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,7);ctx.fill()}for(let i=0;i<pts.length;i++)for(let j=i+1;j<pts.length;j++){const a=pts[i],b=pts[j],d=Math.hypot(a.x-b.x,a.y-b.y);if(d<105){ctx.strokeStyle=`rgba(255,255,255,${(1-d/105)*.045})`;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke()}}requestAnimationFrame(draw)}addEventListener('resize',resize);resize();if(!matchMedia('(prefers-reduced-motion:reduce)').matches)draw();
-const stage=$('#stage');if(stage&&matchMedia('(pointer:fine)').matches)stage.onpointermove=e=>{const r=stage.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;stage.style.transform=`perspective(1000px) rotateY(${x*4}deg) rotateX(${-y*3}deg)`};if(stage)stage.onpointerleave=()=>stage.style.transform='';
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <symbol id="dc-mark" viewBox="-2 -4 121 153">
+      <rect x="0" y="30" width="17" height="17" rx="4" fill="#BBF7D0"/><rect x="20" y="30" width="17" height="17" rx="4" fill="#AAEEC2"/><rect x="40" y="30" width="17" height="17" rx="4" fill="#9AE6B5"/><rect x="60" y="30" width="17" height="17" rx="4" fill="#89DDA7"/>
+      <rect x="0" y="50" width="17" height="17" rx="4" fill="#AAEEC2"/>
+      <rect x="81" y="51" width="15" height="15" rx="3.5" fill="none" stroke="#86EFAC" stroke-width="1.6" stroke-dasharray="3 2.6" opacity=".6"/>
+      <rect x="80" y="0" width="17" height="17" rx="4" fill="#FFF" transform="rotate(10 88.5 8.5)"/>
+      <g stroke="#FFF" stroke-width="2" stroke-linecap="round" opacity=".55"><line x1="84" y1="21" x2="84" y2="30"/><line x1="88.5" y1="20" x2="88.5" y2="36"/><line x1="93" y1="21" x2="93" y2="30"/></g>
+      <rect x="0" y="70" width="17" height="17" rx="4" fill="#9AE6B5"/><rect x="100" y="70" width="17" height="17" rx="4" fill="#47BC72"/>
+      <rect x="0" y="90" width="17" height="17" rx="4" fill="#89DDA7"/><rect x="100" y="90" width="17" height="17" rx="4" fill="#37B364"/>
+      <rect x="0" y="110" width="17" height="17" rx="4" fill="#79D59A"/><rect x="80" y="110" width="17" height="17" rx="4" fill="#37B364"/>
+      <rect x="0" y="130" width="17" height="17" rx="4" fill="#68CD8D"/><rect x="20" y="130" width="17" height="17" rx="4" fill="#58C47F"/><rect x="40" y="130" width="17" height="17" rx="4" fill="#47BC72"/><rect x="60" y="130" width="17" height="17" rx="4" fill="#37B364"/>
+    </symbol>
+    <symbol id="wa-ico" viewBox="0 0 24 24"><path fill="currentColor" d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.64.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.61-.92-2.2-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.21 3.08c.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.22 1.36.19 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.69.25-1.29.17-1.41-.07-.12-.27-.2-.57-.35M12.05 21.5h-.01a9.4 9.4 0 0 1-4.8-1.32l-.34-.2-3.57.94.95-3.48-.22-.36a9.4 9.4 0 0 1-1.45-5.03c0-5.2 4.24-9.43 9.45-9.43a9.4 9.4 0 0 1 9.43 9.44c0 5.2-4.24 9.44-9.44 9.44m8.03-17.47A11.28 11.28 0 0 0 12.05.7C5.8.7.7 5.79.7 12.05c0 2 .52 3.95 1.52 5.67L.6 23.6l6.02-1.58a11.3 11.3 0 0 0 5.42 1.38h.01c6.25 0 11.35-5.09 11.35-11.35 0-3.03-1.18-5.88-3.32-8.02"/></symbol>
+  </svg>
 
-const groupChats=qsa('.group-animation');const reduceChatMotion=matchMedia('(prefers-reduced-motion:reduce)').matches;
-function replayGroupChat(el){if(!el)return;el.classList.remove('playing');if(reduceChatMotion)return;void el.offsetWidth;el.classList.add('playing')}
-if(!reduceChatMotion){groupChats.forEach(el=>{if(!el.closest('[hidden]'))replayGroupChat(el)});setInterval(()=>groupChats.forEach(el=>{if(!el.closest('[hidden]'))replayGroupChat(el)}),10000)}
-qsa('.chat-replay').forEach(btn=>btn.addEventListener('click',()=>replayGroupChat(btn.closest('.group-animation'))));
-qsa('.client-row,.map-logo').forEach(el=>el.addEventListener('click',()=>{const id=el.dataset.client;qsa('.client-row,.map-logo').forEach(x=>x.classList.toggle(x.classList.contains('client-row')?'active':'selected',x.dataset.client===id))}));
+  <!-- ambient layers -->
+  <div class="bg-aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+  <div class="bg-grid" aria-hidden="true"></div>
+  <canvas id="matrix" aria-hidden="true"></canvas>
+  <div class="cursor-glow" id="cursorGlow" aria-hidden="true"></div>
 
+  <a class="skip" href="#main">تخطّى للمحتوى</a>
 
-/* cinematic interactions; respect user motion preference */
-const motionAllowed=!matchMedia('(prefers-reduced-motion: reduce)').matches;
-const progressEl=$('#scroll-progress'),topBtn=$('#back-to-top');
-let scrollTick=false;
-function renderScroll(){const max=document.documentElement.scrollHeight-innerHeight;progressEl.style.transform='scaleX('+(max>0?Math.max(0,Math.min(1,scrollY/max)):0)+')';topBtn.classList.toggle('visible',scrollY>650);scrollTick=false}
-addEventListener('scroll',()=>{if(!scrollTick){requestAnimationFrame(renderScroll);scrollTick=true}},{passive:true});
-topBtn.addEventListener('click',()=>scrollTo({top:0,behavior:motionAllowed?'smooth':'auto'}));
-renderScroll();
-if(motionAllowed&&matchMedia('(pointer:fine)').matches){
-let pointerTick=false,lastX=0,lastY=0;
-addEventListener('pointermove',e=>{lastX=e.clientX;lastY=e.clientY;if(!pointerTick){pointerTick=true;requestAnimationFrame(()=>{document.body.style.setProperty('--spot-x',lastX+'px');document.body.style.setProperty('--spot-y',lastY+'px');pointerTick=false})}},{passive:true});
-const gd=$('.group-demo');if(gd){gd.addEventListener('pointermove',e=>{const r=gd.getBoundingClientRect();gd.style.setProperty('--glow-x',(e.clientX-r.left)+'px');gd.style.setProperty('--glow-y',(e.clientY-r.top)+'px')},{passive:true})}
-}
+  <!-- Header: floating glass pill -->
+  <header class="site-header" id="top">
+    <div class="header-inner">
+      <a class="brand" href="#top" aria-label="Drop Code — الرئيسية">
+        <svg class="brand-mark" aria-hidden="true"><use href="#dc-mark"/></svg>
+        <span class="wordmark" dir="ltr"><span class="w-drop">DROP</span><span class="w-code">CODE</span></span>
+      </a>
+      <nav class="nav" id="nav" aria-label="القائمة الرئيسية">
+        <ul>
+          <li><a href="#groups">شرح القروبات</a></li>
+          <li><a href="#services">خدماتنا</a></li>
+          <li><a href="#process">كيف منشتغل</a></li>
+          <li><a href="#work">أعمالنا</a></li>
+          <li><a href="#build">صمّم مشروعك</a></li>
+        </ul>
+        <a class="btn btn-primary btn-sm nav-cta magnetic" href="https://wa.me/962794444120" target="_blank" rel="noopener">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#wa-ico"/></svg>ابدأ مشروعك
+        </a>
+      </nav>
+      <button class="menu-toggle" id="menuToggle" aria-controls="nav" aria-expanded="false" aria-label="فتح القائمة">
+        <span></span><span></span>
+      </button>
+      <div class="scroll-progress" aria-hidden="true"><span id="scrollBar"></span></div>
+    </div>
+  </header>
 
-// Smooth desktop-only hero spotlight, one composited update per frame
-if(motionAllowed&&matchMedia('(min-width:900px) and (pointer:fine)').matches){
- const hero=$('.showcase-hero');let frame=false,hx=50,hy=40;
- hero?.addEventListener('pointermove',e=>{
-  const r=hero.getBoundingClientRect();hx=(e.clientX-r.left)/r.width*100;hy=(e.clientY-r.top)/r.height*100;
-  if(!frame){frame=true;requestAnimationFrame(()=>{hero.style.setProperty('--hero-x',hx+'%');hero.style.setProperty('--hero-y',hy+'%');frame=false})}
- },{passive:true});
-}
+  <main id="main">
 
-/* Local, explicit simulation state: isolated from production services. */
-(function initSimulators(){
- const northUnits={15:3,20:4,25:4.75,30:5.5,35:6.25};
- document.querySelectorAll('.group-panel').forEach(panel=>{
-  const lab=panel.querySelector('.sim-lab'),chat=panel.querySelector('.group-animation');
-  if(!lab||!chat)return;
-  const north=panel.id==='panel-north',kind=lab.querySelector('.sim-kind'),price=lab.querySelector('.sim-price');
-  const start=lab.querySelector('.sim-start'),done=lab.querySelector('.sim-done'),like=lab.querySelector('.sim-like'),undo=lab.querySelector('.sim-undo'),auto=lab.querySelector('.sim-auto');
-  const balance=lab.querySelector('.sim-balance-value'),status=lab.querySelector('.sim-status'),msg=chat.querySelector('.incoming p'),result=chat.querySelector('.chat-system strong'),resultName=chat.querySelector('.chat-system b'),resultInfo=chat.querySelector('.chat-system small');
-  const original={msg:msg.innerHTML,result:result.textContent,name:resultName.textContent,info:resultInfo.textContent};
-  let step=0,credit=0;
-  function numbers(){if(!north){const count=kind.value==='like'?1:Number(kind.value);return {count,amount:count*.25}}const count=northUnits[Number(price.value)];return {count,amount:count*(kind.value==='order'?1:.75)}}
-  function notifyDashboard(action){window.dispatchEvent(new CustomEvent('dc:simulation',{detail:{group:north?'الشمال':'عمّان',action,amount:numbers().amount,credit,step,price:north?price.value:null}}))}
-  function update(){
-   const n=numbers();
-   msg.innerHTML=north?('السعر '+price.value+'<br>طلب من إربد إلى عمّان'):'طبربور → الصويفية<br>توصيل · 3 د.أ';
-   resultName.textContent=step===4?'تم إلغاء الاعتماد':(north?'تم احتساب وحدات الطلب':'تم احتساب التفاعل');
-   resultInfo.textContent=step===4?'تمت إزالة التفاعل وإلغاء الأثر التجريبي':(north?'👍 · احتساب تجريبي فقط':(kind.value==='like'?'👍':(['','1️⃣','2️⃣','3️⃣','4️⃣','5️⃣','6️⃣','7️⃣','8️⃣','9️⃣','🔟'][Number(kind.value)]))+' · احتساب تجريبي فقط');
-   result.textContent=step===4?'0.000':(north?n.count+' وحدات':n.amount.toFixed(3)+' د.أ');
-   balance.textContent=(10+credit).toFixed(3);
-   done.disabled=step!==1;like.disabled=step!==2;undo.disabled=step!==3;
-   chat.dataset.step=String(step);
-  }
-  function manual(){chat.classList.remove('playing','replay');chat.classList.add('manual')}
-  start.addEventListener('click',()=>{manual();step=1;credit=0;status.textContent='وصل الطلب · بانتظار «تم»';update();notifyDashboard('طلب جديد')});
-  done.addEventListener('click',()=>{if(step!==1)return;manual();step=2;status.textContent=north?'تم الرد · بانتظار 👍':'تم الرد · بانتظار التفاعل';update();notifyDashboard('تم الرد')});
-  like.addEventListener('click',()=>{if(step!==2)return;manual();step=3;credit=numbers().amount;status.textContent='تم الاعتماد وتحديث الرصيد';update();notifyDashboard('اعتماد')});
-  undo.addEventListener('click',()=>{if(step!==3)return;manual();step=4;credit=0;status.textContent='أُلغي التفاعل ورجع الرصيد';update();notifyDashboard('إلغاء')});
-  [kind,price].forEach(input=>input.addEventListener('change',()=>{manual();step=0;credit=0;status.textContent='تم تغيير المثال؛ اضغط إرسال الطلب';update()}));
-  auto.addEventListener('click',()=>{chat.classList.remove('manual');chat.dataset.step='';step=0;credit=0;status.textContent='المشهد التلقائي يعمل';msg.innerHTML=original.msg;result.textContent=original.result;resultName.textContent=original.name;resultInfo.textContent=original.info;updateBalanceOnly();if(typeof replayGroupChat==='function')replayGroupChat(chat)});
-  function updateBalanceOnly(){balance.textContent='10.000';done.disabled=true;like.disabled=true;undo.disabled=true}
-  update();
- });
-})();
+    <!-- ================= HERO ================= -->
+    <section class="hero" id="hero">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <p class="pill reveal" dir="rtl"><span class="pill-dot"></span>شركة برمجة أردنية · <span dir="ltr">100% online</span></p>
+          <h1 class="hero-title" data-split>
+            <span class="line">منبني السوفتوير</span>
+            <span class="line grad">قطعة قطعة<span class="cursor" aria-hidden="true">_</span></span>
+          </h1>
+          <p class="hero-lead reveal">من الفكرة لحد الإطلاق، منبرمجلك موقعك وتطبيقك ونظامك وبوت الواتساب تبعك. أونلاين، ووين ما كنت.</p>
+          <div class="hero-actions reveal">
+            <a class="btn btn-primary btn-lg magnetic" href="https://wa.me/962794444120" target="_blank" rel="noopener">
+              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#wa-ico"/></svg>
+              ابدأ مشروعك
+            </a>
+            <a class="btn btn-ghost btn-lg magnetic" href="#groups">شوف النظام شغّال</a>
+          </div>
+          <ul class="hero-tags reveal" dir="ltr" aria-label="خدماتنا">
+            <li>&lt;/&gt; web</li><li>[ ] apps</li><li>{ } systems</li><li>@~ bots</li>
+          </ul>
+        </div>
 
-/* EXPERIENCE LAB: all local demo values, no customer or backend requests */
-(function(){
- const el=id=>document.getElementById(id);
- const ledger=[];let current=10,total=0,latest=0,role='captain';
- const fmt=v=>Number(v).toFixed(3);
- function render(){
- el('liveBalance').textContent=fmt(current);el('liveOrders').textContent=String(total);el('liveCommission').textContent=fmt(latest);
- el('dcPhoneBalance').textContent=fmt(current)+' د.أ';el('dcPhoneOrders').textContent=String(total);el('dcPhoneLast').textContent=latest?fmt(latest):'بانتظار طلب';
- const rows=el('dcLedgerRows');rows.replaceChildren();
- if(!ledger.length){rows.textContent='لا يوجد طلبات بعد.';return}
- ledger.slice(-6).reverse().forEach(item=>{const row=document.createElement('div');row.className='dc-ledger-row';const label=document.createElement('span'),value=document.createElement('b');label.textContent=item.group+' · '+item.action;value.textContent=(item.action==='إلغاء'?'-':'+')+fmt(item.amount)+' د.أ';row.append(label,value);rows.append(row)})
- }
- addEventListener('dc:simulation',event=>{
-  const d=event.detail;el('liveActivity').textContent='قروبات '+d.group+' — '+d.action+(d.action==='اعتماد'?' · '+fmt(d.amount)+' د.أ':'');
-  [...el('liveSteps').children].forEach((node,i)=>node.classList.toggle('active',i===Math.min(d.step,4)-1));
-  if(d.action==='اعتماد'){ledger.push({group:d.group,action:'اعتماد',amount:d.amount});current+=d.amount;latest=d.amount;total++;}
-  if(d.action==='إلغاء'){const index=ledger.findLastIndex(x=>x.group===d.group&&x.action==='اعتماد'&&!x.cancelled);if(index>=0){ledger[index].cancelled=true;ledger.push({group:d.group,action:'إلغاء',amount:d.amount});current-=d.amount;total=Math.max(0,total-1)}latest=0;}
-  render();
- });
- el('dcShowStatement')?.addEventListener('click',()=>{const ledgerBox=el('dcLedger');ledgerBox.hidden=!ledgerBox.hidden});
- el('dcResetLedger')?.addEventListener('click',()=>{ledger.length=0;current=10;total=0;latest=0;el('liveActivity').textContent='تم تصفير كشف التجربة. جرّب طلباً جديداً.';render()});
- document.querySelectorAll('[data-dc-go]').forEach(b=>b.addEventListener('click',()=>el(b.dataset.dcGo)?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})));
- document.querySelectorAll('[data-role]').forEach(b=>b.addEventListener('click',()=>{role=b.dataset.role;document.querySelectorAll('[data-role]').forEach(x=>x.classList.toggle('active',x===b));el('dcPhoneRole').textContent=role==='admin'?'لوحة الإدارة':'لوحة الكابتن';el('dcPhoneTitle').textContent=role==='admin'?'إدارة الجرد والطلبات':'أهلاً في نظامك'}));
- const type=el('dcProjectType'),brief=el('dcBrief'),wa=el('dcWhatsAppBrief');const number='962791579870';
- function buildBrief(){
- const features=[...document.querySelectorAll('.dc-feature-grid input:checked')].map(c=>c.value),desc=brief.value.trim();
- const message='مرحباً DropCode، أريد طلب مشروع جديد.\nنوع المشروع: '+type.value+'\nالميزات: '+(features.join('، ')||'لم أحدد')+(desc?'\nالتفاصيل: '+desc:'')+'\nأرجو التواصل لمناقشة التفاصيل وعرض السعر.';
- el('dcBriefPreview').textContent=type.value+' — '+(features.join('، ')||'بدون ميزات محددة')+(desc?' — '+desc:'');
- wa.href='https://wa.me/'+number+'?text='+encodeURIComponent(message);
- }
- [type,brief,...document.querySelectorAll('.dc-feature-grid input')].forEach(e=>e.addEventListener('input',buildBrief));buildBrief();
- document.querySelectorAll('.dc-project-card').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.dc-project-card').forEach(x=>x.classList.toggle('selected',x===b));el('dcProjectName').textContent=b.dataset.pName;el('dcProjectDesc').textContent=b.dataset.pDesc}));
- const sections=[['الرئيسية','top'],['محاكاة القروبات','group-demo'],['لوحة الجرد والهاتف','studio'],['صمّم نظامك','system-builder'],['معرض المشاريع','project-showcase'],['خريطة المشاريع','map'],['خدماتنا','services'],['طريقة العمل','process'],['تواصل معنا','contact']];
- let logoClicks=0,secretTimeout;document.querySelector('.brand')?.addEventListener('click',()=>{logoClicks++;if(logoClicks>=5){logoClicks=0;const x=el('dcSecret');x.hidden=false;clearTimeout(secretTimeout);secretTimeout=setTimeout(()=>{x.hidden=true},1700)}});
- render();
-})();
-</script></body></html>
+        <div class="hero-visual" aria-hidden="true">
+          <div class="cube-stage" id="cubeStage">
+            <div class="cube-scene" id="cubeScene"></div>
+            <div class="cube-floor"></div>
+          </div>
+          <svg class="hero-fallback"><use href="#dc-mark"/></svg>
+          <div class="hero-cmd" dir="ltr"><span class="t-prompt">$</span> drop build <span class="hc-flag">--idea</span> <span class="hc-ok">✓</span></div>
+        </div>
+      </div>
+
+      <a class="scroll-cue" href="#groups" aria-label="انزل لتحت"><span></span></a>
+    </section>
+
+    <!-- marquee -->
+    <div class="marquee" aria-hidden="true">
+      <div class="mq-track" dir="ltr">
+        <span>مواقع إلكترونية</span><b>✦</b><span>تطبيقات موبايل</span><b>✦</b><span>أنظمة جرد وعمولات</span><b>✦</b><span>بوتات واتساب</span><b>✦</b><span>لوحات تحكم</span><b>✦</b><span>أتمتة الشغل</span><b>✦</b>
+        <span>مواقع إلكترونية</span><b>✦</b><span>تطبيقات موبايل</span><b>✦</b><span>أنظمة جرد وعمولات</span><b>✦</b><span>بوتات واتساب</span><b>✦</b><span>لوحات تحكم</span><b>✦</b><span>أتمتة الشغل</span><b>✦</b>
+      </div>
+    </div>
+
+    <!-- ================= 01 GROUPS (live simulator) ================= -->
+    <section class="section" id="groups">
+      <div class="container">
+        <header class="sh">
+          <span class="sh-num" dir="ltr">01</span>
+          <p class="kicker reveal" dir="ltr">live workflow — whatsapp → inventory</p>
+          <h2 data-split>من رسالة واتساب لجرد محسوب</h2>
+          <p class="sh-sub reveal">شوف كيف النظام بيقرأ القروب وبيحسب كل حركة لحاله. اختار قروبك، وتفرّج أو جرّب بإيدك.</p>
+        </header>
+
+        <div class="gsim reveal" data-gsim>
+          <div class="gsim-top">
+            <div class="gsim-switch" aria-label="نوع القروب">
+              <button type="button" class="gsim-g" data-group="amman" aria-pressed="true">🏙️ قروبات عمّان</button>
+              <button type="button" class="gsim-g" data-group="north" aria-pressed="false">🔴 قروبات الشمال</button>
+            </div>
+            <div class="gsim-switch gsim-modes" aria-label="طريقة العرض">
+              <button type="button" class="gsim-m" data-mode="auto" aria-pressed="true">▶ تفرّج</button>
+              <button type="button" class="gsim-m" data-mode="manual" aria-pressed="false">✋ جرّب بإيدك</button>
+            </div>
+          </div>
+
+          <div class="gsim-grid">
+            <div class="gsim-phone">
+              <div class="phone-notch" aria-hidden="true"></div>
+              <div class="chat-head">
+                <span class="chat-avatar" aria-hidden="true"><svg><use href="#dc-mark"/></svg></span>
+                <div><b class="gsim-gname">مجموعة التوصيل · عمّان</b><small>قروب · محادثة تجريبية</small></div>
+                <span class="gsim-live" dir="ltr">● LIVE</span>
+              </div>
+              <ol class="chat gsim-chat" aria-live="polite"></ol>
+              <div class="gsim-compose">
+                <span class="gsim-fake">اكتب رسالة…</span>
+                <button type="button" class="gsim-post">＋ نزّل طلب</button>
+              </div>
+            </div>
+
+            <div class="gsim-side">
+              <ol class="gsim-flow" aria-label="مراحل الحركة">
+                <li><span dir="ltr">01</span>رسالة</li>
+                <li><span dir="ltr">02</span>تم</li>
+                <li><span dir="ltr">03</span>تفاعل</li>
+                <li><span dir="ltr">04</span>احتساب</li>
+              </ol>
+              <div class="gsim-ledger">
+                <div class="gsim-lhead"><b>لوحة الجرد</b><span class="gsim-dot" dir="ltr">● live</span></div>
+                <div class="gsim-kpis">
+                  <div class="kpi"><small>حركات معتمدة</small><b class="k-count" dir="ltr">0</b></div>
+                  <div class="kpi k-units-box" hidden><small>الوحدات</small><b class="k-units" dir="ltr">0</b></div>
+                  <div class="kpi"><small>مجموع العمولات</small><b dir="ltr"><span class="k-total">0.000</span> <i>JD</i></b></div>
+                </div>
+                <div class="gsim-tablewrap">
+                  <table class="gsim-table">
+                    <thead><tr><th>الوقت</th><th>الكابتن</th><th>التفاعل</th><th>القيمة</th></tr></thead>
+                    <tbody class="gsim-rows"><tr class="empty"><td colspan="4">بانتظار أول حركة…</td></tr></tbody>
+                  </table>
+                </div>
+                <div class="gsim-caps" aria-label="المجموع حسب الكابتن"></div>
+              </div>
+              <div class="gsim-rules">
+                <p class="kicker gsim-rkick" dir="ltr">AMMAN GROUPS</p>
+                <ol class="g-steps gsim-rlist"></ol>
+              </div>
+            </div>
+          </div>
+          <p class="demo-note">* تجربة توضيحية مستقلة؛ الأسماء والطلبات أمثلة، وما بتتصل بواتساب ولا بأرصدة حقيقية. النظام الفعلي بيطبّق قواعد الاستثناءات والتعديلات المعتمدة.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 02 SERVICES (bento) ================= -->
+    <section class="section" id="services">
+      <div class="container">
+        <header class="sh">
+          <span class="sh-num" dir="ltr">02</span>
+          <p class="kicker reveal" dir="ltr">services</p>
+          <h2 data-split>شو منبرمجلك؟</h2>
+        </header>
+        <div class="bento">
+          <article class="card bento-a reveal drop-in">
+            <div class="card-glyph" dir="ltr" aria-hidden="true">&lt;/&gt;</div>
+            <h3>مواقع إلكترونية</h3>
+            <p class="en" dir="ltr">Websites</p>
+            <p>مواقع تعريفية، صفحات هبوط، ومتاجر إلكترونية. سريعة، ومتجاوبة مع كل الشاشات.</p>
+            <div class="mock-browser" aria-hidden="true"><span></span><span></span><span></span><i></i><i></i><i></i></div>
+          </article>
+          <article class="card bento-b reveal drop-in">
+            <div class="card-glyph" dir="ltr" aria-hidden="true">{ }</div>
+            <h3>أنظمة محاسبة وإدارة</h3>
+            <p class="en" dir="ltr">Accounting &amp; Management Systems</p>
+            <p>أنظمة طلبات ومخزون ومحاسبة ولوحات تحكم، مفصّلة على طريقة شغلك.</p>
+            <div class="mock-bars" aria-hidden="true"><i style="--h:40%"></i><i style="--h:72%"></i><i style="--h:55%"></i><i style="--h:90%"></i><i style="--h:65%"></i></div>
+          </article>
+          <article class="card bento-c reveal drop-in">
+            <div class="card-glyph" dir="ltr" aria-hidden="true">[ ]</div>
+            <h3>تطبيقات موبايل</h3>
+            <p class="en" dir="ltr">Mobile Apps</p>
+            <p>تطبيقات iOS وAndroid بتجربة سلسة، من التصميم لحد النشر على المتاجر.</p>
+          </article>
+          <article class="card bento-d reveal drop-in">
+            <div class="card-glyph" dir="ltr" aria-hidden="true">@~</div>
+            <h3>بوتات وأتمتة واتساب</h3>
+            <p class="en" dir="ltr">WhatsApp Bots &amp; Automation</p>
+            <p>بوتات بترد على الزبائن وبتستقبل الطلبات، وبتأتمت الشغل اليومي عنك.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 03 CLIENTS (rows) ================= -->
+    <section class="section" id="clients">
+      <div class="container">
+        <header class="sh">
+          <span class="sh-num" dir="ltr">03</span>
+          <p class="kicker reveal" dir="ltr">who we build for</p>
+          <h2 data-split>لمين منبرمج؟</h2>
+        </header>
+        <ul class="rows">
+          <li class="row reveal"><span class="row-n" dir="ltr">delivery</span><h3>شركات التوصيل والنقل</h3><p>أنظمة طلبات وكباتن وحسابات، وبوت واتساب بيستقبل الطلبات أوتوماتيك.</p><span class="row-arrow" aria-hidden="true">←</span></li>
+          <li class="row reveal"><span class="row-n" dir="ltr">stores</span><h3>المحلات والمطاعم</h3><p>منيو وطلبات أونلاين، ومتابعة للمخزون والمبيعات، وبوت بيرد على الزبائن وبياخد الطلب.</p><span class="row-arrow" aria-hidden="true">←</span></li>
+          <li class="row reveal"><span class="row-n" dir="ltr">companies</span><h3>الشركات والمؤسسات</h3><p>أنظمة إدارة ومحاسبة ولوحات تحكم بتنظّم الشغل وبتعطيك صورة واضحة عن كل إشي.</p><span class="row-arrow" aria-hidden="true">←</span></li>
+          <li class="row reveal"><span class="row-n" dir="ltr">founders</span><h3>الأفراد وأصحاب المشاريع</h3><p>موقع أو متجر أو تطبيق بيطلّع فكرتك للنور، بخطوات واضحة وعلى قد مشروعك.</p><span class="row-arrow" aria-hidden="true">←</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ================= 04 PROCESS (scroll-driven) ================= -->
+    <section class="section" id="process">
+      <div class="container">
+        <header class="sh">
+          <span class="sh-num" dir="ltr">04</span>
+          <p class="kicker reveal" dir="ltr">process</p>
+          <h2 data-split>كيف منشتغل؟</h2>
+        </header>
+        <div class="proc" id="proc">
+          <div class="proc-rail" aria-hidden="true"><span class="proc-fill"></span></div>
+          <ol class="proc-steps">
+            <li class="proc-step"><span class="proc-dot" aria-hidden="true"></span><code dir="ltr"><span class="t-prompt">$</span> drop talk</code><h3>منسمع فكرتك</h3><p>منحكي معك، ومنفهم شغلك والمشكلة اللي بدك تحلها.</p></li>
+            <li class="proc-step"><span class="proc-dot" aria-hidden="true"></span><code dir="ltr"><span class="t-prompt">$</span> drop plan</code><h3>منخطط ومنصمم</h3><p>منرسم الشاشات والمسارات بالشكل الأسهل للي رح يستخدمها.</p></li>
+            <li class="proc-step"><span class="proc-dot" aria-hidden="true"></span><code dir="ltr"><span class="t-prompt">$</span> drop build</code><h3>منبرمج قطعة قطعة</h3><p>كل قطعة بتنبني وبتنفحص، وإنت بتشوف التقدم أول بأول.</p></li>
+            <li class="proc-step"><span class="proc-dot" aria-hidden="true"></span><code dir="ltr"><span class="t-prompt">$</span> drop launch</code><h3>منطلق ومنضل معك بالدعم</h3><p>منشغّل المشروع فعلياً، ومنضل معك للتعديلات والتطوير.</p></li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 05 DEMOS ================= -->
+    <section class="section" id="demo">
+      <div class="container">
+        <header class="sh">
+          <span class="sh-num" dir="ltr">05</span>
+          <p class="kicker reveal" dir="ltr">demo</p>
+          <h2 data-split>شوف بعينك كيف بيطلع الشغل</h2>
+          <p class="sh-sub reveal">أمثلة توضيحية للي منبنيه. اختار نوع المشروع وشوف كيف بيشتغل.</p>
+        </header>
+
+        <div class="demo reveal">
+          <div class="demo-tabs" role="tablist" aria-label="أمثلة توضيحية">
+            <button class="demo-tab" role="tab" id="tab-site" aria-controls="panel-site" aria-selected="true"><span dir="ltr">&lt;/&gt;</span> موقع إلكتروني</button>
+            <button class="demo-tab" role="tab" id="tab-bot" aria-controls="panel-bot" aria-selected="false" tabindex="-1"><span dir="ltr">@~</span> بوت واتساب</button>
+            <button class="demo-tab" role="tab" id="tab-sys" aria-controls="panel-sys" aria-selected="false" tabindex="-1"><span dir="ltr">{ }</span> نظام إدارة</button>
+          </div>
+
+          <div class="demo-panel" role="tabpanel" id="panel-site" aria-labelledby="tab-site">
+            <div class="demo-copy">
+              <h3>موقع واحد، مرتّب على كل شاشة</h3>
+              <ul class="demo-points">
+                <li><span dir="ltr">01</span> تصميم بيمثّل هوية مشروعك.</li>
+                <li><span dir="ltr">02</span> بيتظبط لحاله على الموبايل واللابتوب.</li>
+                <li><span dir="ltr">03</span> زر واتساب وتواصل مباشر بكل صفحة.</li>
+                <li><span dir="ltr">04</span> سريع ومجهّز لمحركات البحث.</li>
+              </ul>
+            </div>
+            <div class="devices" aria-hidden="true">
+              <div class="laptop">
+                <div class="laptop-screen">
+                  <div class="mini-site">
+                    <div class="ms-nav"><span class="ms-logo"></span><span class="ms-links"><i></i><i></i><i></i></span><span class="ms-btn sm"></span></div>
+                    <div class="ms-hero">
+                      <div class="ms-text"><b>[اسم مشروعك]</b><small>جملة بتعرّف عن مشروعك</small><span class="ms-btn">اطلب الآن</span></div>
+                      <div class="ms-img"></div>
+                    </div>
+                    <div class="ms-cards"><i></i><i></i><i></i></div>
+                  </div>
+                </div>
+                <div class="laptop-base"></div>
+              </div>
+              <div class="phone phone-site">
+                <div class="phone-notch"></div>
+                <div class="mini-site m">
+                  <div class="ms-nav"><span class="ms-logo"></span><span class="ms-burger"></span></div>
+                  <div class="ms-img"></div>
+                  <div class="ms-text"><b>[اسم مشروعك]</b><small>جملة بتعرّف عن مشروعك</small><span class="ms-btn">اطلب الآن</span></div>
+                  <div class="ms-cards"><i></i><i></i></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="demo-panel" role="tabpanel" id="panel-bot" aria-labelledby="tab-bot" hidden>
+            <div class="demo-copy">
+              <h3>بوت بيرد على زبائنك وبياخد الطلب</h3>
+              <ul class="demo-points">
+                <li><span dir="ltr">01</span> الزبون بيبعت رسالة على رقمك.</li>
+                <li><span dir="ltr">02</span> البوت بيرد فوراً وبيعرض الخيارات.</li>
+                <li><span dir="ltr">03</span> بيسجّل الطلب وبيبعتلك إياه أو بيدخله على نظامك.</li>
+                <li><span dir="ltr">04</span> وإنت بتتدخل بس لما بدك.</li>
+              </ul>
+              <button class="btn btn-ghost btn-sm" id="chatReplay" type="button">↻ أعد المحادثة</button>
+            </div>
+            <div class="phone phone-chat">
+              <div class="phone-notch" aria-hidden="true"></div>
+              <div class="chat-head">
+                <span class="chat-avatar" aria-hidden="true"><svg><use href="#dc-mark"/></svg></span>
+                <div><b>[اسم مشروعك]</b><small>بوت · متصل</small></div>
+              </div>
+              <ol class="chat" id="chat" aria-live="polite">
+                <li class="msg out">مرحبا، بدي أطلب</li>
+                <li class="msg in">أهلاً فيك 👋 اختار رقم:<br>1️⃣ المنيو<br>2️⃣ طلب جديد<br>3️⃣ تتبّع طلبي</li>
+                <li class="msg out">2</li>
+                <li class="msg in">تمام! شو حابب تطلب؟</li>
+                <li class="msg out">٢ ساندويش و١ عصير</li>
+                <li class="msg in">وين بدك ياه يوصل؟ 📍</li>
+                <li class="msg out">📍 الموقع</li>
+                <li class="msg in">✅ وصلنا طلبك وتسجّل بالنظام.<br>رح نبعتلك لما يطلع مع الكابتن.</li>
+              </ol>
+            </div>
+          </div>
+
+          <div class="demo-panel" role="tabpanel" id="panel-sys" aria-labelledby="tab-sys" hidden>
+            <div class="demo-copy">
+              <h3>لوحة تحكم بتورجيك كل إشي بمكان واحد</h3>
+              <ul class="demo-points">
+                <li><span dir="ltr">01</span> الطلبات بتوصل من الموقع والبوت لحالها.</li>
+                <li><span dir="ltr">02</span> بتوزّعها على الكباتن أو الموظفين.</li>
+                <li><span dir="ltr">03</span> مخزون وحسابات وفواتير بنفس النظام.</li>
+                <li><span dir="ltr">04</span> صلاحيات لكل موظف حسب شغله.</li>
+              </ul>
+              <p class="demo-note">* بيانات تجريبية للتوضيح فقط.</p>
+            </div>
+            <div class="dash" aria-label="مثال توضيحي للوحة تحكم">
+              <aside class="dash-side" aria-hidden="true"><span class="on"></span><span></span><span></span><span></span></aside>
+              <div class="dash-main">
+                <div class="dash-top"><b>لوحة التحكم</b><span class="dash-chip" dir="ltr">demo</span></div>
+                <div class="dash-kpis">
+                  <div class="kpi"><small>طلبات جديدة</small><b dir="ltr">12</b></div>
+                  <div class="kpi"><small>قيد التوصيل</small><b dir="ltr">5</b></div>
+                  <div class="kpi"><small>تم التسليم</small><b dir="ltr">38</b></div>
+                </div>
+                <table class="dash-table">
+                  <thead><tr><th>الطلب</th><th>الكابتن</th><th>الحالة</th></tr></thead>
+                  <tbody>
+                    <tr><td dir="ltr">#A-101</td><td>[كابتن ١]</td><td><span class="st st-new">جديد</span></td></tr>
+                    <tr><td dir="ltr">#A-102</td><td>[كابتن ٢]</td><td><span class="st st-go">بالطريق</span></td></tr>
+                    <tr><td dir="ltr">#A-103</td><td>[كابتن ١]</td><td><span class="st st-done">تم التسليم</span></td></tr>
+                    <tr><td dir="ltr">#A-104</td><td>—</td><td><span class="st st-new">جديد</span></td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 06 CHAOS → ORDER ================= -->
+    <section class="section" id="why">
+      <div class="container">
+        <header class="sh">
+          <span class="sh-num" dir="ltr">06</span>
+          <p class="kicker reveal" dir="ltr">why drop code</p>
+          <h2 data-split>من الفوضى للوضوح</h2>
+          <p class="sh-sub reveal">انزل شوي وشوف كيف الرسائل المبعثرة بتنزل بمكانها، قطعة قطعة.</p>
+        </header>
+
+        <div class="chaos" id="chaos">
+          <div class="chaos-board" aria-hidden="true">
+            <div class="cz" style="--i:0;--x:-18%;--y:-10px;--r:-9deg"><span class="a">وين الطلب؟؟ 😤</span><span class="b">✓ طلب مسجّل · طبربور ← الصويفية</span></div>
+            <div class="cz" style="--i:1;--x:22%;--y:30px;--r:7deg"><span class="a">مين أخذ طلب خلدا؟</span><span class="b">✓ الطلب مربوط بكابتن أحمد</span></div>
+            <div class="cz" style="--i:2;--x:-8%;--y:60px;--r:-4deg"><span class="a">كم صار حسابي اليوم؟</span><span class="b">✓ كشف الكابتن جاهز</span></div>
+            <div class="cz" style="--i:3;--x:28%;--y:-40px;--r:11deg"><span class="a">👍 مين حطها؟</span><span class="b">✓ تفاعل محسوب · <span dir="ltr">0.250 JD</span></span></div>
+            <div class="cz" style="--i:4;--x:-26%;--y:20px;--r:6deg"><span class="a">نسيت أسجّل الطلب 😅</span><span class="b">✓ ما في طلب ضايع</span></div>
+            <div class="cz" style="--i:5;--x:12%;--y:-20px;--r:-12deg"><span class="a">ابعتلي الكشف لو سمحت</span><span class="b">✓ تقرير اليوم PDF</span></div>
+          </div>
+          <div class="chaos-side">
+            <button class="chaos-toggle" id="chaosToggle" type="button" aria-pressed="false">
+              <span class="ct-before">قبل</span><span class="ct-knob" aria-hidden="true"></span><span class="ct-after">بعد</span>
+            </button>
+            <ul class="why-list">
+              <li class="why reveal"><span class="why-ico" dir="ltr" aria-hidden="true">~/</span><div><h3>شغل أونلاين من أي مكان</h3><p>وين ما كنت، منشتغل معك أونلاين من أول اجتماع لآخر سطر كود.</p></div></li>
+              <li class="why reveal"><span class="why-ico" dir="ltr" aria-hidden="true">fit</span><div><h3>حلول مفصّلة على قد مشروعك</h3><p>ما في قوالب جاهزة؛ كل قطعة منبنيها حسب احتياجك.</p></div></li>
+              <li class="why reveal"><span class="why-ico" dir="ltr" aria-hidden="true">@~</span><div><h3>تواصل مباشر على الواتساب</h3><p>بتحكي معنا مباشرة، بدون وسطاء وبدون تعقيد.</p></div></li>
+              <li class="why reveal"><span class="why-ico" dir="ltr" aria-hidden="true">++</span><div><h3>دعم بعد التسليم</h3><p>الإطلاق مش النهاية؛ منضل معك للتعديلات والدعم.</p></div></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 07 WORK (horizontal gallery) ================= -->
+    <section class="section" id="work">
+      <div class="container">
+        <header class="sh sh-row">
+          <div>
+            <span class="sh-num" dir="ltr">07</span>
+            <p class="kicker reveal" dir="ltr">selected work</p>
+            <h2 data-split>أعمالنا</h2>
+          </div>
+          <div class="gal-nav reveal">
+            <button type="button" class="gal-btn" data-dir="prev" aria-label="السابق">→</button>
+            <button type="button" class="gal-btn" data-dir="next" aria-label="التالي">←</button>
+          </div>
+        </header>
+      </div>
+      <div class="gallery" id="gallery" tabindex="0" aria-label="معرض المشاريع">
+        <article class="proj reveal" style="--h:142"><div class="proj-art"><b dir="ltr">TX</b><span>[صورة المشروع]</span></div><span class="proj-n" dir="ltr">01</span><h3 dir="ltr">TiGER X25</h3><p>نظام جرد وإدارة للكباتن، مع تتبع الطلبات والعمولات.</p></article>
+        <article class="proj reveal" style="--h:160"><div class="proj-art"><b dir="ltr">C+</b><span>[صورة المشروع]</span></div><span class="proj-n" dir="ltr">02</span><h3 dir="ltr">Click Plus</h3><p>نظام جرد تلقائي ومنصة تشغيل.</p></article>
+        <article class="proj reveal" style="--h:130"><div class="proj-art"><b>أبشر</b><span>[صورة المشروع]</span></div><span class="proj-n" dir="ltr">03</span><h3>أبشر</h3><p>جرد وحسابات تشغيلية.</p></article>
+        <article class="proj reveal" style="--h:150"><div class="proj-art"><b>العزوة</b><span>[صورة المشروع]</span></div><span class="proj-n" dir="ltr">04</span><h3>العزوة</h3><p>إدارة قروبات.</p></article>
+        <article class="proj reveal" style="--h:120"><div class="proj-art"><b dir="ltr">DO</b><span>[صورة المشروع]</span></div><span class="proj-n" dir="ltr">05</span><h3 dir="ltr">Drop Off</h3><p>خدمات وإدارة التوصيل.</p></article>
+        <article class="proj reveal" style="--h:138"><div class="proj-art"><b>الفهد</b><span>[صورة المشروع]</span></div><span class="proj-n" dir="ltr">06</span><h3>علامة الفهد</h3><p>هوية ومجتمع كباتن.</p></article>
+        <article class="proj reveal" style="--h:155"><div class="proj-art"><b dir="ltr">SG</b><span>[صورة المشروع]</span></div><span class="proj-n" dir="ltr">07</span><h3 dir="ltr">Super Gold</h3><p>مجموعة كباتن.</p></article>
+        <article class="proj reveal" style="--h:148"><div class="proj-art"><b dir="ltr">DX</b><span>[صورة المشروع]</span></div><span class="proj-n" dir="ltr">08</span><h3 dir="ltr">Dreamex</h3><p>هوية وتجربة توصيل.</p></article>
+      </div>
+    </section>
+
+    <!-- ================= 08 SHELL ================= -->
+    <section class="section" id="shell">
+      <div class="container">
+        <header class="sh">
+          <span class="sh-num" dir="ltr">08</span>
+          <p class="kicker reveal" dir="ltr">shell</p>
+          <h2 data-split>جرّب تكتب أمر</h2>
+          <p class="sh-sub reveal">تيرمنال حقيقي صغير. اكتب <code dir="ltr">help</code> أو اكبس على أي أمر تحت.</p>
+        </header>
+        <div class="terminal shell reveal" id="shellBox">
+          <div class="terminal-bar" dir="ltr">
+            <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+            <span class="terminal-title">guest@dropcode: ~</span>
+          </div>
+          <div class="shell-out" id="shellOut" dir="ltr" aria-live="polite"></div>
+          <form class="shell-in" id="shellForm" dir="ltr" autocomplete="off">
+            <label for="shellInput" class="t-prompt">guest@dropcode:~$</label>
+            <input id="shellInput" type="text" spellcheck="false" autocapitalize="off" enterkeyhint="send" aria-label="اكتب أمر">
+          </form>
+          <div class="shell-chips" dir="ltr">
+            <button type="button" data-cmd="help">help</button>
+            <button type="button" data-cmd="services">services</button>
+            <button type="button" data-cmd="projects">projects</button>
+            <button type="button" data-cmd="groups">groups</button>
+            <button type="button" data-cmd="contact">contact</button>
+            <button type="button" data-cmd="hire dropcode">hire dropcode</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 09 BUILDER ================= -->
+    <section class="section" id="build">
+      <div class="container">
+        <header class="sh">
+          <span class="sh-num" dir="ltr">09</span>
+          <p class="kicker reveal" dir="ltr">$ drop init --project</p>
+          <h2 data-split>صمّم مشروعك على قد شغلك</h2>
+          <p class="sh-sub reveal">اختار نوع المشروع والميزات، ومنجهزلك رسالة واضحة تبعتها على الواتساب. السعر بيتحدد بعد ما نفهم المتطلبات.</p>
+        </header>
+
+        <div class="builder reveal">
+          <form class="builder-form" id="builderForm">
+            <fieldset>
+              <legend><span dir="ltr">01</span> شو نوع مشروعك؟</legend>
+              <div class="opt-grid">
+                <label class="opt"><input type="radio" name="type" value="موقع إلكتروني" checked><span><b dir="ltr">&lt;/&gt;</b>موقع إلكتروني</span></label>
+                <label class="opt"><input type="radio" name="type" value="متجر إلكتروني"><span><b dir="ltr">$_</b>متجر إلكتروني</span></label>
+                <label class="opt"><input type="radio" name="type" value="تطبيق موبايل"><span><b dir="ltr">[ ]</b>تطبيق موبايل</span></label>
+                <label class="opt"><input type="radio" name="type" value="نظام جرد وعمولات"><span><b dir="ltr">{ }</b>نظام جرد وعمولات</span></label>
+                <label class="opt"><input type="radio" name="type" value="نظام شركة توصيل وكباتن"><span><b dir="ltr">=&gt;</b>شركة توصيل وكباتن</span></label>
+                <label class="opt"><input type="radio" name="type" value="بوت وأتمتة واتساب"><span><b dir="ltr">@~</b>بوت واتساب</span></label>
+              </div>
+            </fieldset>
+            <fieldset>
+              <legend><span dir="ltr">02</span> شو الميزات اللي بتحتاجها؟</legend>
+              <div class="chip-grid">
+                <label class="chip"><input type="checkbox" name="feat" value="ربط واتساب"><span>ربط واتساب</span></label>
+                <label class="chip"><input type="checkbox" name="feat" value="لوحة إدارة"><span>لوحة إدارة</span></label>
+                <label class="chip"><input type="checkbox" name="feat" value="حسابات كباتن"><span>حسابات كباتن</span></label>
+                <label class="chip"><input type="checkbox" name="feat" value="تقارير وPDF"><span>تقارير وPDF</span></label>
+                <label class="chip"><input type="checkbox" name="feat" value="إشعارات"><span>إشعارات</span></label>
+                <label class="chip"><input type="checkbox" name="feat" value="خرائط وتتبع"><span>خرائط وتتبع</span></label>
+                <label class="chip"><input type="checkbox" name="feat" value="دفع أونلاين"><span>دفع أونلاين</span></label>
+                <label class="chip"><input type="checkbox" name="feat" value="تصميم هوية"><span>تصميم هوية</span></label>
+              </div>
+            </fieldset>
+            <fieldset>
+              <legend><span dir="ltr">03</span> احكيلنا أكثر <small>(اختياري)</small></legend>
+              <div class="field-row">
+                <label class="field"><span>اسم المشروع أو الشركة</span><input type="text" name="name" maxlength="80" placeholder="مثلاً: توصيل السريع"></label>
+                <label class="field"><span>إمتى بدك تبلّش؟</span>
+                  <select name="when">
+                    <option value="">مش محدد</option>
+                    <option>بأسرع وقت</option>
+                    <option>خلال شهر</option>
+                    <option>بعد شهر أو أكثر</option>
+                  </select>
+                </label>
+              </div>
+              <label class="field"><span>تفاصيل إضافية</span><textarea name="notes" rows="3" maxlength="600" placeholder="شو المشكلة اللي بدك تحلها؟ مين رح يستخدم النظام؟"></textarea></label>
+            </fieldset>
+          </form>
+
+          <aside class="brief" aria-live="polite">
+            <div class="terminal-bar" dir="ltr">
+              <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+              <span class="terminal-title">brief.md</span>
+            </div>
+            <div class="brief-body">
+              <p class="kicker" dir="ltr">project brief / ready</p>
+              <pre class="brief-text" id="briefText"></pre>
+              <a class="btn btn-primary magnetic" id="briefSend" href="https://wa.me/962794444120" target="_blank" rel="noopener">
+                <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#wa-ico"/></svg>
+                ابعت الطلب على واتساب
+              </a>
+              <p class="demo-note">الرسالة بتنفتح عندك بالواتساب، وبتقدر تعدّل عليها قبل ما تبعتها.</p>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= CTA ================= -->
+    <section class="cta-section" id="contact">
+      <div class="cta-rain" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="container cta">
+        <p class="kicker reveal" dir="ltr">$ drop talk --now</p>
+        <h2 class="cta-title" data-split>عندك فكرة؟ <span class="grad">خلينا نحوّلها لكود.</span></h2>
+        <a class="btn btn-primary btn-xl magnetic reveal" href="https://wa.me/962794444120" target="_blank" rel="noopener">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#wa-ico"/></svg>
+          احكي معنا على واتساب
+        </a>
+        <p class="cta-phone reveal"><a href="tel:+962794444120" dir="ltr">+962 7 9444 4120</a></p>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <a class="brand" href="#top" aria-label="Drop Code">
+          <svg class="brand-mark" aria-hidden="true"><use href="#dc-mark"/></svg>
+          <span class="wordmark" dir="ltr"><span class="w-drop">DROP</span><span class="w-code">CODE</span></span>
+        </a>
+        <p class="footer-slogan">منبني السوفتوير قطعة قطعة_</p>
+        <p class="footer-sub">حوّل فكرتك لكود</p>
+      </div>
+      <ul class="footer-contact">
+        <li><span class="label">واتساب / هاتف</span><a href="tel:+962794444120" dir="ltr">+962 7 9444 4120</a></li>
+        <li><span class="label">الموقع</span><a href="https://info.dropcodejo.com" dir="ltr">info.dropcodejo.com</a></li>
+        <li><span class="label">الإيميل</span><span dir="ltr">[YOUR EMAIL]</span></li>
+        <li><span class="label">زبائننا</span><a class="footer-guide" href="guide.html">دليل الزبائن بعد التسليم ←</a></li>
+      </ul>
+    </div>
+    <div class="footer-giant" aria-hidden="true" dir="ltr"><span>DROP</span><span>CODE</span></div>
+    <div class="container footer-bottom" dir="ltr">
+      <span class="mono-muted">// online — we code from anywhere</span>
+      <span class="mono-muted">© <span id="year">2026</span> Drop Code</span>
+    </div>
+  </footer>
+
+  <a class="wa-float" href="https://wa.me/962794444120" target="_blank" rel="noopener" aria-label="تواصل معنا على واتساب">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#wa-ico"/></svg>
+  </a>
+
+  <script src="js/main.js" defer></script>
+</body>
+</html>
