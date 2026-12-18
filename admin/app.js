@@ -9,6 +9,7 @@ async function loadSite(){const result=await api('site');siteEntries=result.entr
 function toast(message,error=false){$('#toast').textContent=message;$('#toast').className=error?'error':'';$('#toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('#toast').hidden=true,7000);}
 async function api(path,data){
   const r=await fetch('/api/'+path,{method:data?'POST':'GET',headers:data?{'Content-Type':'application/json','X-CSRF-Token':csrf||''}:{},body:data?JSON.stringify(data):undefined});
+  if(!(r.headers.get('Content-Type')||'').includes('application/json'))throw new Error('واجهة الإدارة موجودة، لكن خدمة الحسابات تحتاج تفعيلًا من إعدادات الاستضافة.');
   const result=await r.json();
   if(!r.ok){if(r.status===401&&path!=='login'){showLogin();}throw new Error(result.error||'تعذّر إكمال العملية');}
   return result;
