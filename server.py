@@ -279,8 +279,9 @@ class Handler(SimpleHTTPRequestHandler):
             return self.wfile.write(body)
         if path.rstrip('/')=='/admin':
             self.path='/admin/index.html'
-        elif path.startswith('/admin/') and path not in ('/admin/index.html','/admin/app.js','/admin/style.css'):
-            return self.send_error(404)
+        elif path.startswith('/admin/'):
+            if path not in ('/admin/index.html','/admin/app.js','/admin/style.css'):
+                return self.send_error(404)
         elif path not in ('/','/index.html','/guide','/guide.html','/404.html','/robots.txt','/sitemap.xml','/site.webmanifest') and not path.startswith(('/css/','/js/','/assets/')):
             return self.send_error(404)
         if path=='/guide':

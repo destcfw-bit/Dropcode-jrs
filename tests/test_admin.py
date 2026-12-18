@@ -59,6 +59,9 @@ class AdminTest(unittest.TestCase):
         for path in ['/server.py','/ADMIN_SETUP.md','/assets/../server.py','/data/dropcode.sqlite']:
             self.assertEqual(self.request(path)[0],404)
         self.assertEqual(self.request('/admin')[0],200)
+        for path in ['/admin/index.html','/admin/app.js','/admin/style.css']:
+            self.assertEqual(self.request(path)[0],200,path)
+        self.assertEqual(self.request('/admin/server.py')[0],404)
         self.assertEqual(self.request('/api/logout',{})[0],200)
         self.assertEqual(self.request('/api/state')[0],401)
 
