@@ -136,4 +136,27 @@ class AdminTest(unittest.TestCase):
         self.assertNotIn('<img src=x onerror=alert(1)>',html)
         self.assertEqual(self.request('/api/site',{'updates':{text['key']:text['original']}})[0],200)
 
+    def test_six_character_password_setup_and_rotation(self):
+        with s.connect() as db:
+            db.execute('DELETE FROM settings')
+        with patch.dict(s.os.environ,{'ADMIN_PASSWORD':'54321'}):
+            s.init()
+        self.assertFalse(self.request('/api/session')[1]['configured'])
+        with patch.dict(s.os.environ,{'ADMIN_PASSWORD':'654321'}):
+            s.init()
+        status,login=self.request('/api/login',{'password':'654321'})
+        self.assertEqual(status,200)
+        self.csrf=login['csrf']
+        fields=dict(current_password='654321',new_password='abcdef',confirm_password='abcdef')
+        self.assertEqual(self.request('/api/password/change',fields,csrf=False)[0],403)
+        self.assertEqual(self.request('/api/password/change',dict(fields,current_password='wrong!'))[0],400)
+        self.assertEqual(self.request('/api/password/change',dict(fields,new_password='short',confirm_password='short'))[0],400)
+        self.assertEqual(self.request('/api/password/change',dict(fields,confirm_password='wrong!'))[0],400)
+        self.assertEqual(self.request('/api/password/change',fields)[0],200)
+        self.assertEqual(self.request('/api/state')[0],401)
+        self.assertEqual(self.request('/api/login',{'password':'654321'})[0],401)
+        self.assertEqual(self.request('/api/login',{'password':'abcdef'})[0],200)
+        s.init()
+        self.assertEqual(self.request('/api/login',{'password':'abcdef'})[0],200)
+
 if __name__=='__main__':unittest.main()

@@ -63,7 +63,7 @@ def init():
         ''')
         if not db.execute("SELECT 1 FROM settings WHERE key='password'").fetchone():
             password = os.environ.get('ADMIN_PASSWORD', '')
-            if len(password) >= 12:
+            if len(password) >= 6:
                 salt = secrets.token_hex(16)
                 db.executemany('INSERT INTO settings VALUES(?,?)', [('salt',salt),('password',password_hash(password,salt))])
 
@@ -324,7 +324,7 @@ class Handler(SimpleHTTPRequestHandler):
             return self.reply(429,{'error':'محاولات كثيرة، حاول بعد 15 دقيقة'})
         settings=dict(db.execute('SELECT key,value FROM settings').fetchall())
         if not settings.get('password'):
-            return self.reply(503,{'error':'يلزم ضبط ADMIN_PASSWORD من إعدادات الاستضافة أولًا (12 حرفًا على الأقل)'})
+            return self.reply(503,{'error':'يلزم ضبط ADMIN_PASSWORD من إعدادات الاستضافة أولًا (6 خانات على الأقل)'})
         if not hmac.compare_digest(password_hash(str(data.get('password','')),settings['salt']),settings['password']):
             count=attempt['count']+1 if attempt and attempt['expires']>now else 1
             db.execute('INSERT OR REPLACE INTO attempts VALUES(?,?,?)',(ip,count,now+900))
@@ -343,6 +343,19 @@ class Handler(SimpleHTTPRequestHandler):
         path=self.path
         if path=='/api/logout':
             db.execute('DELETE FROM sessions WHERE token=?',(self.auth(db)['token'],))
+        elif path=='/api/password/change':
+            settings=dict(db.execute('SELECT key,value FROM settings').fetchall())
+            current=str(d.get('current_password',''))
+            new=str(d.get('new_password',''))
+            if not hmac.compare_digest(password_hash(current,settings['salt']),settings['password']):
+                raise ValueError('كلمة المرور الحالية غير صحيحة')
+            if len(new)<6 or len(new)>256:
+                raise ValueError('كلمة المرور الجديدة يجب أن تكون من 6 إلى 256 خانة')
+            if new!=str(d.get('confirm_password','')):
+                raise ValueError('تأكيد كلمة المرور غير مطابق')
+            salt=secrets.token_hex(16)
+            db.executemany('UPDATE settings SET value=? WHERE key=?',[(salt,'salt'),(password_hash(new,salt),'password')])
+            db.execute('DELETE FROM sessions')
         elif path=='/api/groups':
             start=valid_date(d['start'])
             day=int(d['day'])
