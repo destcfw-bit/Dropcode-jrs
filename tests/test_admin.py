@@ -65,6 +65,24 @@ class AdminTest(unittest.TestCase):
         self.assertEqual(self.request('/api/logout',{})[0],200)
         self.assertEqual(self.request('/api/state')[0],401)
 
+    def test_install_manifest_service_worker_and_mobile_icon(self):
+        with self.client.open(self.base+'/admin') as response:
+            self.assertTrue(response.url.endswith('/admin/'))
+            html=response.read().decode()
+        self.assertIn('rel="manifest"',html)
+        self.assertIn('apple-mobile-web-app-capable',html)
+        self.assertIn('viewport-fit=cover',html)
+        with self.client.open(self.base+'/admin/manifest.webmanifest') as response:
+            self.assertEqual(response.headers.get_content_type(),'application/manifest+json')
+            manifest=json.loads(response.read())
+        self.assertEqual(manifest['start_url'],'/admin/')
+        self.assertEqual(manifest['scope'],'/admin/')
+        self.assertEqual(manifest['display'],'standalone')
+        self.assertEqual({i['sizes'] for i in manifest['icons']},{'192x192','512x512'})
+        self.assertEqual(self.request('/assets/admin-icon-192.png')[1][:8],b'\x89PNG\r\n\x1a\n')
+        self.assertEqual(self.request('/admin/sw.js')[0],200)
+        self.assertEqual(self.request('/api/state')[0],401)
+
     def test_thirty_day_catchup_partial_advance_and_payment_retry(self):
         self.login();g=self.group()
         for _ in range(3):data=self.request('/api/state')[1]

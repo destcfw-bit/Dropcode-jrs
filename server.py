@@ -237,6 +237,7 @@ def render_site(db):
     return source.encode()
 
 class Handler(SimpleHTTPRequestHandler):
+    extensions_map={**SimpleHTTPRequestHandler.extensions_map,'.webmanifest':'application/manifest+json'}
     def __init__(self,*args,**kwargs):
         super().__init__(*args,directory=str(ROOT),**kwargs)
 
@@ -317,10 +318,16 @@ class Handler(SimpleHTTPRequestHandler):
             self.send_header('Cache-Control','no-cache')
             self.end_headers()
             return self.wfile.write(body)
+        if path=='/admin':
+            self.send_response(308)
+            self.send_header('Location','/admin/')
+            self.send_header('Content-Length','0')
+            self.end_headers()
+            return
         if path.rstrip('/')=='/admin':
             self.path='/admin/index.html'
         elif path.startswith('/admin/'):
-            if path not in ('/admin/index.html','/admin/app.js','/admin/style.css'):
+            if path not in ('/admin/index.html','/admin/app.js','/admin/style.css','/admin/sw.js','/admin/manifest.webmanifest'):
                 return self.send_error(404)
         elif path not in ('/','/index.html','/guide','/guide.html','/404.html','/robots.txt','/sitemap.xml','/site.webmanifest') and not path.startswith(('/css/','/js/','/assets/')):
             return self.send_error(404)

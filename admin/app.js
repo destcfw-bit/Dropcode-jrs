@@ -8,7 +8,9 @@ let siteEntries=[];
 async function loadSite(){const result=await api('site');siteEntries=result.entries;$('#site-fields').innerHTML=siteEntries.map(e=>'<label class="site-field" data-site-key="'+e.key+'"><small>'+({text:'نص',link:'رابط',image:'رابط صورة',description:'وصف الموقع'}[e.kind])+' · '+esc(e.label||e.original.trim().slice(0,100))+'</small>'+(e.kind==='link'||e.kind==='image'?'<input value="'+esc(e.value)+'">':'<textarea>'+esc(e.value)+'</textarea>')+'</label>').join('');}
 function toast(message,error=false){$('#toast').textContent=message;$('#toast').className=error?'error':'';$('#toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('#toast').hidden=true,7000);}
 async function api(path,data){
-  const r=await fetch('/api/'+path,{method:data?'POST':'GET',headers:data?{'Content-Type':'application/json','X-CSRF-Token':csrf||''}:{},body:data?JSON.stringify(data):undefined});
+  let r;
+  try{r=await fetch('/api/'+path,{method:data?'POST':'GET',headers:data?{'Content-Type':'application/json','X-CSRF-Token':csrf||''}:{},body:data?JSON.stringify(data):undefined});}
+  catch(error){throw new Error('تعذّر الاتصال بالخادم. تأكد من الإنترنت؛ لم يتم تأكيد حفظ العملية.');}
   if(!(r.headers.get('Content-Type')||'').includes('application/json'))throw new Error('واجهة الإدارة موجودة، لكن خدمة الحسابات تحتاج تفعيلًا من إعدادات الاستضافة.');
   const result=await r.json();
   if(!r.ok){if(r.status===401&&path!=='login'){showLogin();}throw new Error(result.error||'تعذّر إكمال العملية');}
@@ -18,7 +20,7 @@ function showLogin(){ $('#app').hidden=true;$('#login').hidden=false; }
 async function refresh(){state=await api('state');now=state.today;render();}
 function cutoff(){const m=$('#month').value;return m===now.slice(0,7)?now:m+'-31';}
 function balance(id,end=cutoff()){return sum(state.invoices.filter(r=>r.group_id===id&&r.due<=end))-sum(state.payments.filter(r=>r.group_id===id&&r.date<=end));}
-function table(headers,rows){return rows.length?'<table><thead><tr>'+headers.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('')+'</tbody></table>':'<div class="empty">لا يوجد سجلات لعرضها بعد.</div>';}
+function table(headers,rows){return rows.length?'<table><thead><tr>'+headers.map(h=>'<th scope="col">'+esc(h)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map((c,i)=>'<td data-label="'+esc(headers[i])+'">'+c+'</td>').join('')+'</tr>').join('')+'</tbody></table>':'<div class="empty">لا يوجد سجلات لعرضها بعد.</div>';}
 function name(id){return state.groups.find(g=>g.id===id)?.name||'—';}
 function receiptLink(id){return id?'<a class="receipt" target="_blank" rel="noopener" href="/api/receipts/'+id+'">صورة التحويل ↗</a>':'—';}
 function groupActions(g){return '<div class="actions"><button data-pay="'+g.id+'">دفعة جديدة</button><button class="ghost" data-statement="'+g.id+'">كشف</button><button class="ghost" data-edit="'+g.id+'">تعديل</button><button class="ghost" data-delete="'+g.id+'">إلغاء الاشتراك</button></div>';}
@@ -88,3 +90,16 @@ $('#login-form').addEventListener('submit',async event=>{event.preventDefault();
 $('#export').addEventListener('click',()=>{const rows=[['القروب','المسؤول','الجلسة','اشتراك كل 30 يوم','الرصيد المتبقي حتى '+cutoff(),'الحالة'],...state.groups.map(g=>[g.name,g.owner,g.session,money(g.amount),money(balance(g.id)),g.active?'نشط':'متوقف'])];const cell=v=>'"'+String(v??'').replace(/^[=+@\-\t\r]/,"'$&").replace(/"/g,'""')+'"';const blob=new Blob(['\uFEFF'+rows.map(r=>r.map(cell).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='DropCode-Accounts-'+$('#month').value+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);});
 async function boot(){try{const s=await api('session');now=s.today;$('#month').value=now.slice(0,7);$('#month').max=now.slice(0,7);$('#setup').hidden=s.configured;csrf=s.csrf;if(s.authenticated){await refresh();$('#app').hidden=false;}else showLogin();}catch(e){showLogin();toast(e.message,true);}}
 boot();
+let installPrompt=null;
+const standalone=()=>window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
+const installButton=$('#install-app');
+installButton.hidden=standalone();
+window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();installPrompt=event;installButton.hidden=standalone();});
+window.addEventListener('appinstalled',()=>{installPrompt=null;installButton.hidden=true;toast('تم تثبيت DROP CODE');});
+window.matchMedia('(display-mode: standalone)').addEventListener('change',()=>installButton.hidden=standalone());
+installButton.addEventListener('click',async()=>{
+  if(installPrompt){const prompt=installPrompt;installPrompt=null;await prompt.prompt();const choice=await prompt.userChoice;if(choice.outcome==='accepted')installButton.hidden=true;return;}
+  const ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  modal('تثبيت DROP CODE على الهاتف',ios?'<p>افتح الإدارة في <b>Safari</b>، ثم اضغط زر <b>المشاركة</b> واختر <b>إضافة إلى الشاشة الرئيسية</b>، وبعدها <b>إضافة</b>.</p><p class="hint">بتظهر أيقونة DROP CODE على تلفونك وبتفتح الإدارة كالتطبيق.</p>':'<p>من قائمة المتصفح اختر <b>تثبيت التطبيق</b> أو <b>إضافة إلى الشاشة الرئيسية</b>. على أندرويد استخدم Chrome إذا لم يظهر خيار التثبيت.</p>');
+});
+if('serviceWorker' in navigator&&window.isSecureContext){window.addEventListener('load',()=>navigator.serviceWorker.register('/admin/sw.js',{scope:'/admin/',updateViaCache:'none'}).catch(()=>{}));}
