@@ -65,7 +65,7 @@ class AdminTest(unittest.TestCase):
         self.assertEqual(self.request('/api/logout',{})[0],200)
         self.assertEqual(self.request('/api/state')[0],401)
 
-    def test_monthly_catchup_partial_advance_and_payment_retry(self):
+    def test_thirty_day_catchup_partial_advance_and_payment_retry(self):
         self.login();g=self.group()
         for _ in range(3):data=self.request('/api/state')[1]
         self.assertEqual(len(data['invoices']),3)
@@ -91,16 +91,18 @@ class AdminTest(unittest.TestCase):
         self.assertEqual(len(self.request('/api/state')[1]['invoices']),1)
         g.update(active=True)
         self.assertEqual(self.request('/api/groups/update',g)[0],200)
-        self.assertEqual(len(self.request('/api/state')[1]['invoices']),1)
-        self.clock.return_value='2027-04-01'
+        self.assertEqual(len(self.request('/api/state')[1]['invoices']),2)
+        self.clock.return_value='2027-04-17'
         data=self.request('/api/state')[1]
-        self.assertEqual([i['amount'] for i in data['invoices']],[25125,40000])
+        self.assertEqual([i['amount'] for i in data['invoices']],[25125,40000,40000])
+        self.assertEqual([i['due'] for i in data['invoices']],['2026-12-01','2027-03-18','2027-04-17'])
+        self.assertEqual(data['groups'][0]['start'],'2026-12-01')
 
     def test_month_end_leap_year_and_expenses(self):
         self.assertEqual(s.due_date('2028-02',31),'2028-02-29')
         self.assertEqual(s.due_date('2027-02',31),'2027-02-28')
         self.login();self.group(start='2026-12-18',day=31)
-        self.assertEqual(len(self.request('/api/state')[1]['invoices']),0)
+        self.assertEqual(len(self.request('/api/state')[1]['invoices']),1)
         self.assertEqual(self.request('/api/expenses',dict(name='OVH',category='سيرفر',amount='6.500',due='2026-12-18',paid='2026-12-18',recurring=True))[0],200)
         self.clock.return_value='2027-02-28'
         data=self.request('/api/state')[1]
@@ -111,6 +113,72 @@ class AdminTest(unittest.TestCase):
         self.assertEqual(self.request('/api/recurring/stop',{'id':1})[0],200)
         self.clock.return_value='2027-04-28'
         self.assertEqual(len(self.request('/api/state')[1]['expenses']),3)
+
+    def test_renewal_is_exactly_thirty_days_and_initial_invoice_is_immediate(self):
+        self.login()
+        body=dict(name='العزوة',session='azweh',amount='70',start='2026-12-18',notes='اختبار')
+        self.assertEqual(self.request('/api/groups',body)[0],200)  # No day/owner/phone required.
+        data=self.request('/api/state')[1]
+        self.assertEqual([i['due'] for i in data['invoices']],['2026-12-18'])
+        self.assertEqual(data['groups'][0]['next_due'],'2027-01-17')
+        self.clock.return_value='2027-01-16'
+        self.assertEqual(len(self.request('/api/state')[1]['invoices']),1)
+        self.clock.return_value='2027-01-17'
+        for _ in range(3):data=self.request('/api/state')[1]
+        self.assertEqual([i['due'] for i in data['invoices']],['2026-12-18','2027-01-17'])
+        self.clock.return_value='2027-03-18'
+        self.assertEqual([i['due'] for i in self.request('/api/state')[1]['invoices']],['2026-12-18','2027-01-17','2027-02-16','2027-03-18'])
+        self.assertEqual(list(s.billing_dates('2027-01-31','2027-04-01')),['2027-01-31','2027-03-02','2027-04-01'])
+        self.assertEqual(list(s.billing_dates('2028-01-31','2028-03-01')),['2028-01-31','2028-03-01'])
+
+    def test_migration_preserves_legacy_invoices_and_payments(self):
+        self.login()
+        with s.connect() as db:
+            gid=db.execute("INSERT INTO groups(name,amount,start,day) VALUES('قديم',70000,'2026-10-01',1)").lastrowid
+            for period in ['2026-11','2026-12']:
+                db.execute('INSERT INTO invoices(group_id,period,due,amount,label) VALUES(?,?,?,?,?)',(gid,period,period+'-01',70000,'اشتراك شهري'))
+            db.execute("INSERT INTO payments(group_id,amount,date,request_key) VALUES(?,25000,'2026-12-01','legacy')",(gid,))
+            db.execute('ALTER TABLE groups DROP COLUMN billing_anchor')
+            db.execute('ALTER TABLE groups DROP COLUMN billing_after')
+        s.init();s.init()
+        self.assertTrue((s.DATA/'backups'/'before-30-day-billing.sqlite').exists())
+        data=self.request('/api/state')[1]
+        self.assertEqual(len(data['invoices']),2)
+        self.assertEqual(sum(i['amount'] for i in data['payments']),25000)
+        self.assertEqual(data['groups'][0]['next_due'],'2026-12-31')
+        self.clock.return_value='2026-12-31'
+        self.assertEqual([i['due'] for i in self.request('/api/state')[1]['invoices']],['2026-11-01','2026-12-01','2026-12-31'])
+
+    def test_edit_all_fields_and_optional_recalculation_preserve_payments(self):
+        self.login();g=self.group(amount='70')
+        self.assertEqual(self.request('/api/payments',dict(group_id=g['id'],amount='20',date='2026-12-18',request_key='edit-test'))[0],200)
+        update=dict(id=g['id'],name='العزوة جديد',session='new-session',amount='50',start='2026-12-18',notes='معدّل',active=True)
+        self.assertEqual(self.request('/api/groups/update',update)[0],200)
+        data=self.request('/api/state')[1]
+        self.assertEqual(sum(i['amount'] for i in data['invoices']),210000)
+        self.assertEqual(data['groups'][0]['next_due'],'2027-01-17')
+        self.assertEqual(data['groups'][0]['owner'],'مسؤول')
+        self.assertEqual(data['groups'][0]['session'],'new-session')
+        update.update(recalculate=True,owner='مسؤول جديد',phone='962790000001')
+        self.assertEqual(self.request('/api/groups/update',update)[0],200)
+        data=self.request('/api/state')[1]
+        self.assertEqual([(i['due'],i['amount']) for i in data['invoices']],[('2026-12-18',50000)])
+        self.assertEqual(sum(p['amount'] for p in data['payments']),20000)
+        self.assertEqual(data['groups'][0]['owner'],'مسؤول جديد')
+        s.init()
+        self.assertEqual(len(self.request('/api/state')[1]['invoices']),1)
+
+    def test_delete_requires_confirmation_and_removes_only_selected_group(self):
+        self.login();g=self.group();other=self.group(name='يبقى')
+        self.assertEqual(self.request('/api/payments',dict(group_id=g['id'],amount='1',date='2026-12-18',request_key='delete-test',receipt='data:image/png;base64,aGVsbG8='))[0],200)
+        self.assertEqual(self.request('/api/groups/delete',dict(id=g['id'],confirm_name='خطأ'))[0],400)
+        self.assertEqual(self.request('/api/groups/delete',dict(id=g['id'],confirm_name=g['name']),csrf=False)[0],403)
+        self.assertEqual(self.request('/api/groups/delete',dict(id=g['id'],confirm_name=g['name']))[0],200)
+        data=self.request('/api/state')[1]
+        self.assertEqual([r['id'] for r in data['groups']],[other['id']])
+        self.assertTrue(all(i['group_id']==other['id'] for i in data['invoices']))
+        self.assertEqual(data['payments'],[])
+        self.assertEqual(self.request('/api/receipts/1')[0],404)
 
     def test_validation_receipt_privacy_and_persistence(self):
         self.login();g=self.group(start='2026-12-01')

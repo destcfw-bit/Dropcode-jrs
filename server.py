@@ -61,6 +61,24 @@ def init():
           name TEXT NOT NULL,category TEXT,amount INTEGER NOT NULL CHECK(amount>0),due TEXT NOT NULL,paid TEXT,notes TEXT,
           receipt_id INTEGER REFERENCES receipts(id),UNIQUE(recurring_id,period));
         ''')
+        if 'billing_anchor' not in {r['name'] for r in db.execute('PRAGMA table_info(groups)')}:
+            if db.execute('SELECT COUNT(*) FROM groups').fetchone()[0]:
+                backup_dir=DATA/'backups'
+                backup_dir.mkdir(exist_ok=True)
+                backup_path=backup_dir/'before-30-day-billing.sqlite'
+                if not backup_path.exists():
+                    temporary=backup_dir/f'before-30-day-billing-{os.getpid()}.tmp'
+                    with sqlite3.connect(temporary) as backup_db:
+                        db.backup(backup_db)
+                    os.replace(temporary,backup_path)
+            db.execute('ALTER TABLE groups ADD COLUMN billing_anchor TEXT')
+        if 'billing_after' not in {r['name'] for r in db.execute('PRAGMA table_info(groups)')}:
+            db.execute('ALTER TABLE groups ADD COLUMN billing_after TEXT')
+        # Keep existing invoices intact. Continue legacy groups 30 days after
+        # their last billed subscription, without billing old dates again.
+        db.execute('''UPDATE groups SET billing_anchor=COALESCE(
+            (SELECT MAX(due) FROM invoices WHERE group_id=groups.id AND period!='opening'),start)
+            WHERE billing_anchor IS NULL''')
         if not db.execute("SELECT 1 FROM settings WHERE key='password'").fetchone():
             password = os.environ.get('ADMIN_PASSWORD', '')
             if len(password) >= 6:
@@ -78,20 +96,40 @@ def due_date(period, day):
     return f'{period}-{min(day,calendar.monthrange(year,month)[1]):02}'
 
 def generate(db):
-    # A unique monthly key makes catch-up safe across threads, restarts and refreshes.
+    # Each group renews every 30 days, including the initial start date.
     now = today()
     for g in db.execute('SELECT * FROM groups WHERE active=1').fetchall():
-        for period in months(g['start'], now):
-            due = due_date(period,g['day'])
-            if g['start'] <= due <= now:
-                db.execute('INSERT OR IGNORE INTO invoices(group_id,period,due,amount,label) VALUES(?,?,?,?,?)',
-                           (g['id'],period,due,g['amount'],'اشتراك شهري'))
+        generate_group(db,g,now)
     for e in db.execute('SELECT * FROM recurring WHERE active=1').fetchall():
         for period in months(e['start'],now):
             due = due_date(period,e['day'])
             if e['start'] <= due <= now:
                 db.execute('INSERT OR IGNORE INTO expenses(recurring_id,period,name,category,amount,due,notes) VALUES(?,?,?,?,?,?,?)',
                            (e['id'],period,e['name'],e['category'],e['amount'],due,e['notes']))
+
+def generate_group(db,g,end):
+    for due in billing_dates(g['billing_anchor'] or g['start'],end):
+        if g['billing_after'] and due<=g['billing_after']:
+            continue
+        if not db.execute("SELECT 1 FROM invoices WHERE group_id=? AND due=? AND period!='opening'",(g['id'],due)).fetchone():
+            db.execute('INSERT OR IGNORE INTO invoices(group_id,period,due,amount,label) VALUES(?,?,?,?,?)',
+                       (g['id'],'30d:'+due,due,g['amount'],'اشتراك 30 يوم'))
+
+def billing_dates(start,end):
+    current=date.fromisoformat(start)
+    last=date.fromisoformat(end)
+    while current<=last:
+        yield current.isoformat()
+        current+=timedelta(days=30)
+
+def next_due(group):
+    if not group['active']:
+        return None
+    anchor=date.fromisoformat(group['billing_anchor'] or group['start'])
+    current=max(date.fromisoformat(today()),date.fromisoformat(group['billing_after'] or today()))
+    if anchor>current:
+        return anchor.isoformat()
+    return (anchor+timedelta(days=30*((current-anchor).days//30+1))).isoformat()
 
 def amount(value, zero=False):
     try:
@@ -254,6 +292,8 @@ class Handler(SimpleHTTPRequestHandler):
                     generate(db)
                     db.commit()
                     data={table:[dict(r) for r in db.execute('SELECT * FROM '+table)] for table in ('groups','invoices','payments','expenses','recurring')}
+                    for g in data['groups']:
+                        g['next_due']=next_due(g)
                     return self.reply(200,dict(data,today=today()))
                 if path=='/api/site':
                     overrides=dict(db.execute('SELECT key,value FROM site_content').fetchall())
@@ -358,11 +398,8 @@ class Handler(SimpleHTTPRequestHandler):
             db.execute('DELETE FROM sessions')
         elif path=='/api/groups':
             start=valid_date(d['start'])
-            day=int(d['day'])
-            if not 1<=day<=31:
-                raise ValueError('يوم الاستحقاق من 1 إلى 31')
-            gid=db.execute('INSERT INTO groups(name,owner,phone,session,amount,start,day,notes) VALUES(?,?,?,?,?,?,?,?)',
-                (text(d,'name',True),text(d,'owner'),text(d,'phone'),text(d,'session'),amount(d['amount'],True),start,day,text(d,'notes'))).lastrowid
+            gid=db.execute('INSERT INTO groups(name,owner,phone,session,amount,start,day,notes,billing_anchor) VALUES(?,?,?,?,?,?,?,?,?)',
+                (text(d,'name',True),text(d,'owner'),text(d,'phone'),text(d,'session'),amount(d['amount'],True),start,int(start[-2:]),text(d,'notes'),start)).lastrowid
             opening=amount(d.get('opening',0),True)
             if opening:
                 db.execute('INSERT INTO invoices(group_id,period,due,amount,label) VALUES(?,?,?,?,?)',(gid,'opening',start,opening,'رصيد سابق'))
@@ -372,13 +409,42 @@ class Handler(SimpleHTTPRequestHandler):
             if not g:
                 raise ValueError('القروب غير موجود')
             active=1 if d.get('active') else 0
-            # Advance start when resuming so paused months are never backcharged.
-            start=today() if active and not g['active'] else g['start']
-            day=int(d['day'])
-            if not 1<=day<=31:
-                raise ValueError('يوم الاستحقاق غير صحيح')
-            db.execute('UPDATE groups SET name=?,owner=?,phone=?,session=?,amount=?,day=?,active=?,start=?,notes=? WHERE id=?',
-                (text(d,'name',True),text(d,'owner'),text(d,'phone'),text(d,'session'),amount(d['amount'],True),day,active,start,text(d,'notes'),g['id']))
+            start=valid_date(d.get('start',g['start']))
+            recalculate=d.get('recalculate') in (True,1,'on')
+            changed_start=start!=g['start']
+            after=g['billing_after']
+            anchor=g['billing_anchor'] or g['start']
+            if recalculate:
+                db.execute("DELETE FROM invoices WHERE group_id=? AND period!='opening'",(g['id'],))
+                anchor,after=start,None
+            elif changed_start:
+                last_due=db.execute("SELECT MAX(due) FROM invoices WHERE group_id=? AND period!='opening'",(g['id'],)).fetchone()[0]
+                after=max(today(),last_due or today())
+                anchor=start
+            elif active and not g['active']:
+                anchor,after=today(),None
+            owner=text(d,'owner') if 'owner' in d else g['owner']
+            phone=text(d,'phone') if 'phone' in d else g['phone']
+            db.execute('UPDATE groups SET name=?,owner=?,phone=?,session=?,amount=?,active=?,start=?,billing_anchor=?,billing_after=?,notes=? WHERE id=?',
+                (text(d,'name',True),owner,phone,text(d,'session'),amount(d['amount'],True),active,start,anchor,after,text(d,'notes'),g['id']))
+            if 'opening' in d:
+                opening=amount(d['opening'],True)
+                db.execute("DELETE FROM invoices WHERE group_id=? AND period='opening'",(g['id'],))
+                if opening:
+                    db.execute('INSERT INTO invoices(group_id,period,due,amount,label) VALUES(?,?,?,?,?)',(g['id'],'opening',start,opening,'رصيد سابق'))
+            if recalculate:
+                generate_group(db,db.execute('SELECT * FROM groups WHERE id=?',(g['id'],)).fetchone(),today())
+            generate(db)
+        elif path=='/api/groups/delete':
+            g=db.execute('SELECT * FROM groups WHERE id=?',(int(d['id']),)).fetchone()
+            if not g or text(d,'confirm_name')!=g['name']:
+                raise ValueError('اكتب اسم القروب كما هو لتأكيد الحذف')
+            receipts=[r[0] for r in db.execute('SELECT receipt_id FROM payments WHERE group_id=? AND receipt_id IS NOT NULL',(g['id'],))]
+            db.execute('DELETE FROM payments WHERE group_id=?',(g['id'],))
+            db.execute('DELETE FROM invoices WHERE group_id=?',(g['id'],))
+            db.execute('DELETE FROM groups WHERE id=?',(g['id'],))
+            for rid in receipts:
+                db.execute('DELETE FROM receipts WHERE id=? AND NOT EXISTS(SELECT 1 FROM payments WHERE receipt_id=?) AND NOT EXISTS(SELECT 1 FROM expenses WHERE receipt_id=?)',(rid,rid,rid))
         elif path=='/api/payments':
             paid=valid_date(d['date'])
             if paid>today():
