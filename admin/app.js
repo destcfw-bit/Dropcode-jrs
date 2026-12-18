@@ -1,0 +1,79 @@
+'use strict';
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money = n => (n / 1000).toLocaleString('en-US', {minimumFractionDigits:3,maximumFractionDigits:3});
+const sum = (rows,key='amount') => rows.reduce((n,r)=>n+r[key],0);
+let state,csrf,now,toastTimer;
+let siteEntries=[];
+async function loadSite(){const result=await api('site');siteEntries=result.entries;$('#site-fields').innerHTML=siteEntries.map(e=>'<label class="site-field" data-site-key="'+e.key+'"><small>'+({text:'نص',link:'رابط',image:'رابط صورة',description:'وصف الموقع'}[e.kind])+' · '+esc(e.label||e.original.trim().slice(0,100))+'</small>'+(e.kind==='link'||e.kind==='image'?'<input value="'+esc(e.value)+'">':'<textarea>'+esc(e.value)+'</textarea>')+'</label>').join('');}
+function toast(message,error=false){$('#toast').textContent=message;$('#toast').className=error?'error':'';$('#toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('#toast').hidden=true,7000);}
+async function api(path,data){
+  const r=await fetch('/api/'+path,{method:data?'POST':'GET',headers:data?{'Content-Type':'application/json','X-CSRF-Token':csrf||''}:{},body:data?JSON.stringify(data):undefined});
+  const result=await r.json();
+  if(!r.ok){if(r.status===401&&path!=='login'){showLogin();}throw new Error(result.error||'تعذّر إكمال العملية');}
+  return result;
+}
+function showLogin(){ $('#app').hidden=true;$('#login').hidden=false; }
+async function refresh(){state=await api('state');now=state.today;render();}
+function cutoff(){const m=$('#month').value;return m===now.slice(0,7)?now:m+'-31';}
+function balance(id,end=cutoff()){return sum(state.invoices.filter(r=>r.group_id===id&&r.due<=end))-sum(state.payments.filter(r=>r.group_id===id&&r.date<=end));}
+function table(headers,rows){return rows.length?'<table><thead><tr>'+headers.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('')+'</tbody></table>':'<div class="empty">لا يوجد سجلات لعرضها بعد.</div>';}
+function name(id){return state.groups.find(g=>g.id===id)?.name||'—';}
+function receiptLink(id){return id?'<a class="receipt" target="_blank" rel="noopener" href="/api/receipts/'+id+'">صورة التحويل ↗</a>':'—';}
+function groupActions(g){return '<div class="actions"><button data-pay="'+g.id+'">دفعة</button><button class="ghost" data-statement="'+g.id+'">كشف</button><button class="ghost" data-edit="'+g.id+'">تعديل</button></div>';}
+function render(){
+  const month=$('#month').value,end=cutoff();
+  const invoices=state.invoices.filter(r=>r.due.startsWith(month));
+  const payments=state.payments.filter(r=>r.date.startsWith(month));
+  const expenses=state.expenses.filter(r=>r.due.startsWith(month));
+  const cashExpenses=state.expenses.filter(r=>r.paid?.startsWith(month));
+  const debtors=state.groups.filter(g=>balance(g.id)>0).sort((a,b)=>balance(b.id)-balance(a.id));
+  const cards=[['اشتراكات مستحقة خلال الشهر',sum(invoices),'الفواتير الصادرة، يشمل الرصيد السابق بتاريخ إدخاله'],['المقبوض فعليًا',sum(payments),'جميع الدفعات التي قبضتها خلال الشهر'],['المتبقي عند القروبات',sum(debtors.map(g=>({amount:balance(g.id)}))),'تراكمي حتى تاريخ نهاية الفترة'],['المصاريف المدفوعة',sum(cashExpenses),'المصاريف حسب تاريخ الدفع'],['صافي الربح المحاسبي',sum(invoices)-sum(expenses),'اشتراكات الشهر − مصاريف الشهر المستحقة'],['صافي النقد',sum(payments)-sum(cashExpenses),'المقبوض خلال الشهر − المدفوع خلال الشهر']];
+  $('#stats').innerHTML=cards.map(([title,n,description])=>'<article class="stat"><span>'+title+'</span><strong class="'+(n<0?'negative':'positive')+'">'+money(n)+' <small>د.أ</small></strong><em>'+description+'</em></article>').join('');
+  $('#debtors').innerHTML=table(['القروب','المسؤول','المتبقي','الإجراءات'],debtors.map(g=>[esc(g.name),esc(g.owner),'<b class="number">'+money(balance(g.id))+'</b>','<div class="actions"><button data-pay="'+g.id+'">تسجيل دفعة</button><button class="ghost" data-statement="'+g.id+'">كشف حساب</button>'+whatsapp(g)+'</div>']));
+  const query=$('#search').value.trim().toLowerCase();
+  $('#group-list').innerHTML=table(['القروب / الجلسة','المسؤول','الاشتراك الشهري','الاستحقاق','الرصيد المتراكم','الحالة','الإجراءات'],state.groups.filter(g=>[g.name,g.owner,g.session,g.phone].join(' ').toLowerCase().includes(query)).map(g=>[esc(g.name)+'<small>'+esc(g.session)+'</small>',esc(g.owner)+'<small dir="ltr">'+esc(g.phone)+'</small>',money(g.amount),'يوم '+g.day,money(balance(g.id)),g.active?'<span class="badge">نشط</span>':'<span class="badge off">متوقف</span>',groupActions(g)]));
+  $('#payment-list').innerHTML=table(['التاريخ','القروب','المبلغ','ملاحظات','الإيصال'],payments.sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id).map(p=>[esc(p.date),esc(name(p.group_id)),money(p.amount),esc(p.notes),receiptLink(p.receipt_id)]));
+  $('#expense-list').innerHTML=table(['المصروف','الفئة','المبلغ','الاستحقاق','الدفع','الإيصال','الإجراء'],state.expenses.filter(e=>e.due.startsWith(month)||e.paid?.startsWith(month)).sort((a,b)=>b.due.localeCompare(a.due)).map(e=>[esc(e.name),esc(e.category),money(e.amount),esc(e.due),e.paid?esc(e.paid):'<span class="badge late">غير مدفوع</span>',receiptLink(e.receipt_id),e.paid?'—':'<button data-expense-pay="'+e.id+'">تم الدفع</button>']));
+  $('#recurring-list').innerHTML=table(['المصروف','الشهري','يوم الاستحقاق','الحالة','الإجراء'],state.recurring.map(e=>[esc(e.name),money(e.amount),e.day,e.active?'نشط':'متوقف',e.active?'<button class="ghost" data-stop="'+e.id+'">إيقاف التكرار</button>':'—']));
+}
+function whatsapp(g){const phone=(g.phone||'').replace(/\D/g,'');if(!phone)return '';const message='مرحبًا '+(g.owner||'')+'، تذكير بمستحقات اشتراك قروب '+g.name+' لدى DROP CODE. المبلغ المتبقي '+money(balance(g.id))+' دينار حتى '+cutoff()+'. شكرًا إلك.';return '<a href="https://wa.me/'+phone+'?text='+encodeURIComponent(message)+'" target="_blank" rel="noopener">مطالبة واتساب ↗</a>';}
+function modal(title,body){$('#modal-title').textContent=title;$('#modal-body').innerHTML=body;$('#modal').showModal();}
+function field(label,name,type='text',value='',extra=''){return '<label>'+label+'<input type="'+type+'" name="'+name+'" value="'+esc(value)+'" '+extra+'></label>';}
+function fileField(){return '<label class="wide">صورة التحويل (اختياري، حتى 3 ميجابايت)<input name="receipt" type="file" accept="image/png,image/jpeg,image/webp"></label>';}
+function notesField(value=''){return '<label class="wide">ملاحظات<textarea name="notes" maxlength="2000">'+esc(value)+'</textarea></label>';}
+function form(body,label='حفظ'){return '<form id="entry-form"><div class="form-grid">'+body+'</div><div class="form-footer"><button type="button" class="ghost" data-close>إلغاء</button><button type="submit">'+label+'</button></div></form>';}
+async function formData(form){const d=Object.fromEntries(new FormData(form));const f=form.elements.receipt?.files[0];delete d.receipt;if(f){if(f.size>3*1024*1024)throw Error('الصورة أكبر من 3 ميجابايت');d.receipt=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(Error('تعذّرت قراءة الصورة'));reader.readAsDataURL(f);});}return d;}
+function onSubmit(endpoint,extra={}){$('#entry-form').addEventListener('submit',async event=>{event.preventDefault();const form=event.currentTarget,button=form.querySelector('[type=submit]');button.disabled=true;try{const data=await formData(form);await api(endpoint,{...data,...extra});$('#modal').close();await refresh();toast('تم حفظ العملية بنجاح');}catch(e){toast(e.message,true);}finally{button.disabled=false;}});}
+function groupForm(id){
+  const g=id?state.groups.find(g=>g.id===id):{name:'',owner:'',phone:'',session:'',amount:0,day:1,start:now,notes:'',active:1};
+  modal(id?'تعديل القروب':'إضافة قروب جديد',form(field('اسم القروب *','name','text',g.name,'required maxlength="200"')+field('اسم المسؤول','owner','text',g.owner)+field('واتساب مع رمز الدولة','phone','tel',g.phone,'placeholder="9627XXXXXXXX"')+field('اسم الجلسة في DropConnect','session','text',g.session)+field('الاشتراك الشهري (د.أ) *','amount','number',g.amount/1000,'min="0" max="1000000" step="0.001" required')+field('يوم الاستحقاق من كل شهر *','day','number',g.day,'min="1" max="31" required')+(id?'<label class="checkbox"><input type="checkbox" name="active" '+(g.active?'checked':'')+'> احتساب الاشتراك نشط</label><p class="hint">تغيير السعر يطبّق على الفواتير القادمة. عند إعادة التفعيل يبدأ الاحتساب من تاريخ اليوم دون الأشهر المتوقفة.</p>':field('تاريخ بداية الاشتراك *','start','date',g.start,'required min="2000-01-01"')+field('مستحقات سابقة إضافية (د.أ)','opening','number',0,'min="0" step="0.001"')+'<p class="hint wide">سيُحتسب الاشتراك عن كل موعد استحقاق من تاريخ البداية حتى اليوم. استخدم المستحقات السابقة فقط لمبالغ أقدم من تاريخ البداية.</p>')+notesField(g.notes)));
+  onSubmit(id?'groups/update':'groups',id?{id}:{});
+}
+function paymentForm(id){
+  if(!state.groups.length){toast('أضف قروبًا أولًا',true);return;}
+  const options=state.groups.map(g=>'<option value="'+g.id+'" '+(g.id===id?'selected':'')+'>'+esc(g.name)+'</option>').join('');
+  modal('تسجيل دفعة',form('<label>القروب *<select name="group_id">'+options+'</select></label>'+field('المبلغ المقبوض (د.أ) *','amount','number',id?Math.max(0,balance(id,now))/1000:'','min="0.001" step="0.001" required')+field('تاريخ القبض *','date','date',now,'required max="'+now+'"')+fileField()+notesField()+'<p class="hint wide">الدفعة تخصم من إجمالي مستحقات القروب. الزيادة تُحفظ رصيدًا مقدمًا للاشتراكات القادمة.</p>'));
+  onSubmit('payments',{request_key:crypto.randomUUID()});
+}
+function expenseForm(){modal('إضافة مصروف',form(field('اسم المصروف *','name','text','','required')+'<label>الفئة<select name="category"><option>سيرفر واستضافة</option><option>جلسات واتساب</option><option>دومينات</option><option>خدمات وبرمجة</option><option>تسويق</option><option>أخرى</option></select></label>'+field('المبلغ (د.أ) *','amount','number','','min="0.001" step="0.001" required')+field('تاريخ الاستحقاق *','due','date',now,'required')+field('تاريخ الدفع (اتركه فارغًا لغير المدفوع)','paid','date','','max="'+now+'"')+'<label class="checkbox"><input type="checkbox" name="recurring"> يتكرر شهريًا بنفس المبلغ</label>'+fileField()+notesField()));onSubmit('expenses');}
+function expensePayForm(id){const e=state.expenses.find(e=>e.id===id);modal('دفع المصروف: '+e.name,form(field('تاريخ الدفع *','paid','date',now,'required max="'+now+'"')+fileField(),'تأكيد تسجيل الدفع'));onSubmit('expenses/pay',{id});}
+function statement(id){const g=state.groups.find(g=>g.id===id);const rows=[...state.invoices.filter(r=>r.group_id===id).map(r=>({date:r.due,type:r.label,debit:r.amount,credit:0,id:r.id})),...state.payments.filter(r=>r.group_id===id).map(r=>({date:r.date,type:'دفعة '+r.notes,debit:0,credit:r.amount,id:r.id,receipt:r.receipt_id}))].sort((a,b)=>a.date.localeCompare(b.date)||b.debit-a.debit||a.id-b.id);let running=0;modal('كشف حساب — '+g.name,'<div class="statement-total">الرصيد الحالي: '+money(balance(id,now))+' د.أ</div><p class="hint">الموجب: مستحق للقروب أن يدفعه. السالب: رصيد مقدم. الكشف يشمل جميع الحركات.</p><div class="table-wrap">'+table(['التاريخ','البيان','مستحق','مدفوع','الرصيد','إيصال'],rows.map(r=>{running+=r.debit-r.credit;return [esc(r.date),esc(r.type),money(r.debit),money(r.credit),money(running),receiptLink(r.receipt)];}))+'</div>'+whatsapp(g));}
+document.addEventListener('click',async event=>{
+  const b=event.target.closest('button');if(!b)return;
+  try{
+    if(b.dataset.tab){document.querySelectorAll('.panel').forEach(p=>p.hidden=p.id!==b.dataset.tab);document.querySelectorAll('nav button').forEach(n=>n.classList.toggle('selected',n===b));$('#page-title').textContent=b.textContent.slice(2);if(b.dataset.tab==='site'&&!siteEntries.length)await loadSite();}
+    if(b.dataset.action==='group')groupForm();if(b.dataset.action==='payment')paymentForm();if(b.dataset.action==='expense')expenseForm();
+    if(b.dataset.edit)groupForm(Number(b.dataset.edit));if(b.dataset.pay)paymentForm(Number(b.dataset.pay));if(b.dataset.statement)statement(Number(b.dataset.statement));if(b.dataset.expensePay)expensePayForm(Number(b.dataset.expensePay));
+    if(b.dataset.stop){if(confirm('إيقاف تكرار هذا المصروف؟ المصاريف السابقة تبقى محفوظة.')){await api('recurring/stop',{id:Number(b.dataset.stop)});await refresh();toast('تم إيقاف التكرار');}}
+    if(b.hasAttribute('data-close')||b.id==='close')$('#modal').close();
+  }catch(e){toast(e.message,true);}
+});
+$('#month').addEventListener('change',()=>{if($('#month').value)render();});$('#search').addEventListener('input',()=>render());
+$('#site-search').addEventListener('input',event=>{const q=event.target.value.toLowerCase();document.querySelectorAll('.site-field').forEach(el=>el.hidden=!(el.textContent+' '+el.querySelector('input,textarea').value).toLowerCase().includes(q));});
+$('#save-site').addEventListener('click',async event=>{const button=event.currentTarget;button.disabled=true;try{const updates={};document.querySelectorAll('[data-site-key]').forEach(el=>{const value=el.querySelector('input,textarea').value;const original=siteEntries.find(e=>e.key===el.dataset.siteKey);if(value!==original.value)updates[el.dataset.siteKey]=value;});await api('site',{updates});await loadSite();toast('تم حفظ محتوى الموقع');}catch(e){toast(e.message,true);}finally{button.disabled=false;}});
+$('#logout').addEventListener('click',async()=>{try{await api('logout',{});showLogin();}catch(e){toast(e.message,true);}});
+$('#login-form').addEventListener('submit',async event=>{event.preventDefault();const b=event.currentTarget.querySelector('button');b.disabled=true;try{const r=await api('login',{password:event.currentTarget.elements.password.value});csrf=r.csrf;event.currentTarget.reset();await refresh();$('#login').hidden=true;$('#app').hidden=false;}catch(e){toast(e.message,true);}finally{b.disabled=false;}});
+$('#export').addEventListener('click',()=>{const rows=[['القروب','المسؤول','الجلسة','الاشتراك الشهري','الرصيد المتبقي حتى '+cutoff(),'الحالة'],...state.groups.map(g=>[g.name,g.owner,g.session,money(g.amount),money(balance(g.id)),g.active?'نشط':'متوقف'])];const cell=v=>'"'+String(v??'').replace(/^[=+@\-\t\r]/,"'$&").replace(/"/g,'""')+'"';const blob=new Blob(['\uFEFF'+rows.map(r=>r.map(cell).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='DropCode-Accounts-'+$('#month').value+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);});
+async function boot(){try{const s=await api('session');now=s.today;$('#month').value=now.slice(0,7);$('#month').max=now.slice(0,7);$('#setup').hidden=s.configured;csrf=s.csrf;if(s.authenticated){await refresh();$('#app').hidden=false;}else showLogin();}catch(e){showLogin();toast(e.message,true);}}
+boot();

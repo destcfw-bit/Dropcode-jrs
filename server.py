@@ -1,0 +1,425 @@
+"""Drop Code private administration. Python stdlib + SQLite, amounts in fils."""
+import base64
+import calendar
+import csv
+import hashlib
+import hmac
+import io
+import json
+import mimetypes
+import os
+import re
+import secrets
+import sqlite3
+import time
+from html import escape
+from html.parser import HTMLParser
+from datetime import date, datetime, timedelta
+from decimal import Decimal, InvalidOperation
+from functools import partial
+from http import cookies
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from zoneinfo import ZoneInfo
+from urllib.parse import unquote, urlsplit
+
+ROOT = Path(__file__).parent
+DATA = Path(os.environ.get('DATA_DIR', '/data'))
+TZ = ZoneInfo('Asia/Amman')
+
+def today():
+    return datetime.now(TZ).date().isoformat()
+
+def connect():
+    db = sqlite3.connect(DATA / 'dropcode.sqlite', timeout=30)
+    db.row_factory = sqlite3.Row
+    db.execute('PRAGMA foreign_keys=ON')
+    return db
+
+def password_hash(password, salt):
+    return hashlib.pbkdf2_hmac('sha256', password.encode(), salt.encode(), 310000).hex()
+
+def init():
+    DATA.mkdir(parents=True, exist_ok=True)
+    with connect() as db:
+        db.executescript('''
+        PRAGMA journal_mode=WAL;
+        CREATE TABLE IF NOT EXISTS settings(key TEXT PRIMARY KEY,value TEXT NOT NULL);
+        CREATE TABLE IF NOT EXISTS site_content(key TEXT PRIMARY KEY,value TEXT NOT NULL);
+        CREATE TABLE IF NOT EXISTS sessions(token TEXT PRIMARY KEY,csrf TEXT,expires INTEGER);
+        CREATE TABLE IF NOT EXISTS attempts(ip TEXT PRIMARY KEY,count INTEGER,expires INTEGER);
+        CREATE TABLE IF NOT EXISTS groups(id INTEGER PRIMARY KEY,name TEXT NOT NULL,owner TEXT,phone TEXT,session TEXT,
+          amount INTEGER NOT NULL CHECK(amount>=0),start TEXT NOT NULL,day INTEGER NOT NULL,active INTEGER NOT NULL DEFAULT 1,notes TEXT);
+        CREATE TABLE IF NOT EXISTS invoices(id INTEGER PRIMARY KEY,group_id INTEGER REFERENCES groups(id),period TEXT,
+          due TEXT NOT NULL,amount INTEGER NOT NULL CHECK(amount>=0),label TEXT,UNIQUE(group_id,period));
+        CREATE TABLE IF NOT EXISTS receipts(id INTEGER PRIMARY KEY,mime TEXT,body BLOB);
+        CREATE TABLE IF NOT EXISTS payments(id INTEGER PRIMARY KEY,group_id INTEGER REFERENCES groups(id),amount INTEGER NOT NULL CHECK(amount>0),
+          date TEXT NOT NULL,notes TEXT,receipt_id INTEGER REFERENCES receipts(id),request_key TEXT UNIQUE);
+        CREATE TABLE IF NOT EXISTS recurring(id INTEGER PRIMARY KEY,name TEXT NOT NULL,category TEXT,amount INTEGER NOT NULL,
+          start TEXT NOT NULL,day INTEGER NOT NULL,active INTEGER DEFAULT 1,notes TEXT);
+        CREATE TABLE IF NOT EXISTS expenses(id INTEGER PRIMARY KEY,recurring_id INTEGER REFERENCES recurring(id),period TEXT,
+          name TEXT NOT NULL,category TEXT,amount INTEGER NOT NULL CHECK(amount>0),due TEXT NOT NULL,paid TEXT,notes TEXT,
+          receipt_id INTEGER REFERENCES receipts(id),UNIQUE(recurring_id,period));
+        ''')
+        if not db.execute("SELECT 1 FROM settings WHERE key='password'").fetchone():
+            password = os.environ.get('ADMIN_PASSWORD', '')
+            if len(password) >= 12:
+                salt = secrets.token_hex(16)
+                db.executemany('INSERT INTO settings VALUES(?,?)', [('salt',salt),('password',password_hash(password,salt))])
+
+def months(start, end):
+    year, month = map(int, start[:7].split('-'))
+    while f'{year:04}-{month:02}' <= end[:7]:
+        yield f'{year:04}-{month:02}'
+        year, month = (year+1,1) if month==12 else (year,month+1)
+
+def due_date(period, day):
+    year, month = map(int, period.split('-'))
+    return f'{period}-{min(day,calendar.monthrange(year,month)[1]):02}'
+
+def generate(db):
+    # A unique monthly key makes catch-up safe across threads, restarts and refreshes.
+    now = today()
+    for g in db.execute('SELECT * FROM groups WHERE active=1').fetchall():
+        for period in months(g['start'], now):
+            due = due_date(period,g['day'])
+            if g['start'] <= due <= now:
+                db.execute('INSERT OR IGNORE INTO invoices(group_id,period,due,amount,label) VALUES(?,?,?,?,?)',
+                           (g['id'],period,due,g['amount'],'اشتراك شهري'))
+    for e in db.execute('SELECT * FROM recurring WHERE active=1').fetchall():
+        for period in months(e['start'],now):
+            due = due_date(period,e['day'])
+            if e['start'] <= due <= now:
+                db.execute('INSERT OR IGNORE INTO expenses(recurring_id,period,name,category,amount,due,notes) VALUES(?,?,?,?,?,?,?)',
+                           (e['id'],period,e['name'],e['category'],e['amount'],due,e['notes']))
+
+def amount(value, zero=False):
+    try:
+        d = Decimal(str(value))
+        if not d.is_finite() or d < 0 or (not zero and d == 0) or d > 1000000 or d*1000 != (d*1000).to_integral_value():
+            raise ValueError()
+        return int(d*1000)
+    except (InvalidOperation, ValueError):
+        raise ValueError('أدخل مبلغًا صحيحًا بالدينار، حتى 3 منازل عشرية')
+
+def valid_date(value):
+    try:
+        d = date.fromisoformat(str(value))
+        if d.year < 2000 or d.year > 2100:
+            raise ValueError()
+        return d.isoformat()
+    except ValueError:
+        raise ValueError('التاريخ غير صحيح')
+
+def text(data,key,required=False):
+    value=str(data.get(key,'')).strip()
+    if len(value)>2000 or (required and not value):
+        raise ValueError('يرجى تعبئة البيانات المطلوبة')
+    return value
+
+def receipt(db,data):
+    value=data.get('receipt')
+    if not value:
+        return None
+    try:
+        prefix, encoded=value.split(',',1)
+        mime=prefix.split(':')[1].split(';')[0]
+        if mime not in ('image/png','image/jpeg','image/webp'):
+            raise ValueError()
+        body=base64.b64decode(encoded,validate=True)
+        if len(body)>3*1024*1024:
+            raise ValueError()
+        return db.execute('INSERT INTO receipts(mime,body) VALUES(?,?)',(mime,body)).lastrowid
+    except (ValueError,IndexError):
+        raise ValueError('صورة التحويل يجب أن تكون PNG أو JPG أو WebP وحجمها أقل من 3 ميجابايت')
+
+class SiteParser(HTMLParser):
+    """Expose text and public URL attributes while preserving original markup."""
+    def __init__(self, source):
+        super().__init__(convert_charrefs=False)
+        self.source=source
+        self.lines=source.splitlines(keepends=True)
+        self.offsets=[0]
+        for line in self.lines:
+            self.offsets.append(self.offsets[-1]+len(line))
+        self.entries=[]
+        self.blocked=[]
+        self.tag=''
+        self.feed(source)
+
+    def position(self):
+        line,col=self.getpos()
+        return self.offsets[line-1]+col
+
+    def add(self,start,end,value,kind):
+        key=hashlib.sha256((str(start)+':'+value).encode()).hexdigest()[:24]
+        self.entries.append(dict(key=key,start=start,end=end,value=value,kind=kind))
+
+    def handle_starttag(self,tag,attrs):
+        self.tag=tag
+        if tag in ('script','style','svg'):
+            self.blocked.append(tag)
+        if self.blocked:
+            return
+        import re
+        raw=self.get_starttag_text()
+        for m in re.finditer(r'''\b(href|src|content)\s*=\s*(["'])(.*?)\2''',raw,re.S|re.I):
+            attr=m.group(1).lower()
+            if (tag=='a' and attr=='href') or (tag=='img' and attr=='src') or (tag=='meta' and attr=='content' and dict(attrs).get('name')=='description'):
+                self.add(self.position()+m.start(3),self.position()+m.end(3),m.group(3),'image' if attr=='src' else 'link' if attr=='href' else 'description')
+
+    def handle_endtag(self,tag):
+        if self.blocked and self.blocked[-1]==tag:
+            self.blocked.pop()
+
+    def handle_data(self,data):
+        if not self.blocked and data.strip():
+            self.add(self.position(),self.position()+len(data),data,'text')
+
+def site_entries():
+    source=(ROOT/'index.html').read_text()
+    entries=SiteParser(source).entries
+    for i,_ in enumerate(re.finditer(r'<div class="proj-art">.*?</div>',source,re.S),1):
+        entries.append(dict(key=f'project-image-{i}',kind='image',value='',label=f'صورة المشروع {i}'))
+    return entries
+
+def render_site(db):
+    source=(ROOT/'index.html').read_text()
+    overrides=dict(db.execute('SELECT key,value FROM site_content').fetchall())
+    for e in reversed(SiteParser(source).entries):
+        if e['key'] in overrides:
+            source=source[:e['start']]+escape(overrides[e['key']],quote=True)+source[e['end']:]
+    image_index=0
+    def project_image(match):
+        nonlocal image_index
+        image_index+=1
+        url=overrides.get(f'project-image-{image_index}','')
+        return '<div class="proj-art"><img src="'+escape(url,quote=True)+'" alt="صورة المشروع" loading="lazy" style="width:100%;height:100%;object-fit:cover"></div>' if url else match.group(0)
+    source=re.sub(r'<div class="proj-art">.*?</div>',project_image,source,flags=re.S)
+    return source.encode()
+
+class Handler(SimpleHTTPRequestHandler):
+    def __init__(self,*args,**kwargs):
+        super().__init__(*args,directory=str(ROOT),**kwargs)
+
+    def log_message(self, format, *args):
+        # Do not log credentials, session cookies or request bodies.
+        pass
+
+    def end_headers(self):
+        self.send_header('X-Content-Type-Options','nosniff')
+        self.send_header('Referrer-Policy','same-origin')
+        self.send_header('X-Frame-Options','DENY')
+        if self.path.startswith(('/admin','/api')):
+            self.send_header('Cache-Control','no-store')
+            self.send_header('X-Robots-Tag','noindex, nofollow')
+            self.send_header('Content-Security-Policy',"default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'")
+        super().end_headers()
+
+    def reply(self,status,data,headers=None):
+        body=json.dumps(data,ensure_ascii=False).encode()
+        self.send_response(status)
+        self.send_header('Content-Type','application/json; charset=utf-8')
+        self.send_header('Content-Length',str(len(body)))
+        for k,v in (headers or {}).items():
+            self.send_header(k,v)
+        self.end_headers()
+        self.wfile.write(body)
+
+    def auth(self,db):
+        c=cookies.SimpleCookie()
+        try:
+            c.load(self.headers.get('Cookie',''))
+            token=c['dc_admin'].value
+        except (KeyError,cookies.CookieError):
+            return None
+        return db.execute('SELECT * FROM sessions WHERE token=? AND expires>?',
+                          (hashlib.sha256(token.encode()).hexdigest(),int(time.time()))).fetchone()
+
+    def do_GET(self):
+        path=unquote(self.path.split('?')[0])
+        if '..' in path.split('/') or '\\' in path:
+            return self.send_error(404)
+        if path=='/health':
+            return self.reply(200,{'ok':True})
+        if path.startswith('/api/'):
+            with connect() as db:
+                session=self.auth(db)
+                if path=='/api/session':
+                    configured=bool(db.execute("SELECT 1 FROM settings WHERE key='password'").fetchone())
+                    return self.reply(200,{'authenticated':bool(session),'configured':configured,'csrf':session['csrf'] if session else None,'today':today()})
+                if not session:
+                    return self.reply(401,{'error':'يرجى تسجيل الدخول'})
+                if path=='/api/state':
+                    generate(db)
+                    db.commit()
+                    data={table:[dict(r) for r in db.execute('SELECT * FROM '+table)] for table in ('groups','invoices','payments','expenses','recurring')}
+                    return self.reply(200,dict(data,today=today()))
+                if path=='/api/site':
+                    overrides=dict(db.execute('SELECT key,value FROM site_content').fetchall())
+                    entries=[dict(key=e['key'],kind=e['kind'],label=e.get('label',''),original=e['value'],value=overrides.get(e['key'],e['value'])) for e in site_entries()]
+                    return self.reply(200,{'entries':entries})
+                if path.startswith('/api/receipts/'):
+                    r=db.execute('SELECT * FROM receipts WHERE id=?',(path.rsplit('/',1)[-1],)).fetchone()
+                    if r:
+                        self.send_response(200)
+                        self.send_header('Content-Type',r['mime'])
+                        self.send_header('Content-Length',str(len(r['body'])))
+                        self.end_headers()
+                        return self.wfile.write(r['body'])
+                return self.reply(404,{'error':'غير موجود'})
+        if path in ('/','/index.html'):
+            with connect() as db:
+                body=render_site(db)
+            self.send_response(200)
+            self.send_header('Content-Type','text/html; charset=utf-8')
+            self.send_header('Content-Length',str(len(body)))
+            self.send_header('Cache-Control','no-cache')
+            self.end_headers()
+            return self.wfile.write(body)
+        if path.rstrip('/')=='/admin':
+            self.path='/admin/index.html'
+        elif path.startswith('/admin/') and path not in ('/admin/index.html','/admin/app.js','/admin/style.css'):
+            return self.send_error(404)
+        elif path not in ('/','/index.html','/guide','/guide.html','/404.html','/robots.txt','/sitemap.xml','/site.webmanifest') and not path.startswith(('/css/','/js/','/assets/')):
+            return self.send_error(404)
+        if path=='/guide':
+            self.path='/guide.html'
+        return super().do_GET()
+
+    def do_POST(self):
+        try:
+            length=int(self.headers.get('Content-Length','0'))
+            if length<=0 or length>4500000 or self.headers.get_content_type()!='application/json':
+                return self.reply(400,{'error':'الطلب غير صالح'})
+            data=json.loads(self.rfile.read(length))
+            if not isinstance(data,dict):
+                raise ValueError('الطلب غير صالح')
+            with connect() as db:
+                if self.path=='/api/login':
+                    return self.login(db,data)
+                session=self.auth(db)
+                if not session:
+                    return self.reply(401,{'error':'يرجى تسجيل الدخول'})
+                if not hmac.compare_digest(self.headers.get('X-CSRF-Token',''),session['csrf']):
+                    return self.reply(403,{'error':'حدّث الصفحة وحاول مرة ثانية'})
+                generate(db)
+                self.mutate(db,data)
+                db.commit()
+                return self.reply(200,{'ok':True})
+        except (ValueError,KeyError,TypeError) as exc:
+            return self.reply(400,{'error':str(exc) if isinstance(exc,ValueError) else 'البيانات غير مكتملة'})
+        except sqlite3.IntegrityError:
+            return self.reply(400,{'error':'البيانات غير صالحة أو الدفعة مسجلة سابقًا'})
+        except Exception:
+            return self.reply(500,{'error':'تعذّر حفظ العملية. حاول مرة ثانية'})
+
+    def login(self,db,data):
+        now=int(time.time())
+        # Use the connection peer, not an untrusted forwarding header.
+        ip=self.client_address[0]
+        attempt=db.execute('SELECT * FROM attempts WHERE ip=?',(ip,)).fetchone()
+        if attempt and attempt['expires']>now and attempt['count']>=10:
+            return self.reply(429,{'error':'محاولات كثيرة، حاول بعد 15 دقيقة'})
+        settings=dict(db.execute('SELECT key,value FROM settings').fetchall())
+        if not settings.get('password'):
+            return self.reply(503,{'error':'يلزم ضبط ADMIN_PASSWORD من إعدادات الاستضافة أولًا (12 حرفًا على الأقل)'})
+        if not hmac.compare_digest(password_hash(str(data.get('password','')),settings['salt']),settings['password']):
+            count=attempt['count']+1 if attempt and attempt['expires']>now else 1
+            db.execute('INSERT OR REPLACE INTO attempts VALUES(?,?,?)',(ip,count,now+900))
+            db.commit()
+            return self.reply(401,{'error':'كلمة المرور غير صحيحة'})
+        db.execute('DELETE FROM attempts WHERE ip=?',(ip,))
+        db.execute('DELETE FROM sessions WHERE expires<=?',(now,))
+        token=secrets.token_urlsafe(32)
+        csrf=secrets.token_urlsafe(32)
+        db.execute('INSERT INTO sessions VALUES(?,?,?)',(hashlib.sha256(token.encode()).hexdigest(),csrf,now+43200))
+        db.commit()
+        secure='; Secure' if self.headers.get('X-Forwarded-Proto','https')=='https' else ''
+        return self.reply(200,{'csrf':csrf},{'Set-Cookie':f'dc_admin={token}; HttpOnly; SameSite=Strict; Path=/; Max-Age=43200{secure}'})
+
+    def mutate(self,db,d):
+        path=self.path
+        if path=='/api/logout':
+            db.execute('DELETE FROM sessions WHERE token=?',(self.auth(db)['token'],))
+        elif path=='/api/groups':
+            start=valid_date(d['start'])
+            day=int(d['day'])
+            if not 1<=day<=31:
+                raise ValueError('يوم الاستحقاق من 1 إلى 31')
+            gid=db.execute('INSERT INTO groups(name,owner,phone,session,amount,start,day,notes) VALUES(?,?,?,?,?,?,?,?)',
+                (text(d,'name',True),text(d,'owner'),text(d,'phone'),text(d,'session'),amount(d['amount'],True),start,day,text(d,'notes'))).lastrowid
+            opening=amount(d.get('opening',0),True)
+            if opening:
+                db.execute('INSERT INTO invoices(group_id,period,due,amount,label) VALUES(?,?,?,?,?)',(gid,'opening',start,opening,'رصيد سابق'))
+            generate(db)
+        elif path=='/api/groups/update':
+            g=db.execute('SELECT * FROM groups WHERE id=?',(int(d['id']),)).fetchone()
+            if not g:
+                raise ValueError('القروب غير موجود')
+            active=1 if d.get('active') else 0
+            # Advance start when resuming so paused months are never backcharged.
+            start=today() if active and not g['active'] else g['start']
+            day=int(d['day'])
+            if not 1<=day<=31:
+                raise ValueError('يوم الاستحقاق غير صحيح')
+            db.execute('UPDATE groups SET name=?,owner=?,phone=?,session=?,amount=?,day=?,active=?,start=?,notes=? WHERE id=?',
+                (text(d,'name',True),text(d,'owner'),text(d,'phone'),text(d,'session'),amount(d['amount'],True),day,active,start,text(d,'notes'),g['id']))
+        elif path=='/api/payments':
+            paid=valid_date(d['date'])
+            if paid>today():
+                raise ValueError('تاريخ الدفعة لا يكون في المستقبل')
+            key=text(d,'request_key',True)
+            if db.execute('SELECT 1 FROM payments WHERE request_key=?',(key,)).fetchone():
+                return
+            db.execute('INSERT INTO payments(group_id,amount,date,notes,receipt_id,request_key) VALUES(?,?,?,?,?,?)',
+                (int(d['group_id']),amount(d['amount']),paid,text(d,'notes'),receipt(db,d),key))
+        elif path=='/api/expenses':
+            due=valid_date(d['due'])
+            paid=valid_date(d['paid']) if d.get('paid') else None
+            if paid and paid>today():
+                raise ValueError('تاريخ الدفع لا يكون في المستقبل')
+            values=(text(d,'name',True),text(d,'category'),amount(d['amount']),due,text(d,'notes'))
+            rid=None
+            if d.get('recurring'):
+                rid=db.execute('INSERT INTO recurring(name,category,amount,start,day,notes) VALUES(?,?,?,?,?,?)',
+                    (values[0],values[1],values[2],due,int(due[-2:]),values[4])).lastrowid
+            db.execute('INSERT INTO expenses(recurring_id,period,name,category,amount,due,paid,notes,receipt_id) VALUES(?,?,?,?,?,?,?,?,?)',
+                (rid,due[:7] if rid else None,values[0],values[1],values[2],due,paid,values[4],receipt(db,d)))
+        elif path=='/api/expenses/pay':
+            paid=valid_date(d['paid'])
+            if paid>today():
+                raise ValueError('تاريخ الدفع لا يكون في المستقبل')
+            cur=db.execute('UPDATE expenses SET paid=?,receipt_id=COALESCE(?,receipt_id) WHERE id=? AND paid IS NULL',
+                (paid,receipt(db,d),int(d['id'])))
+            if not cur.rowcount:
+                raise ValueError('المصروف مدفوع أو غير موجود')
+        elif path=='/api/recurring/stop':
+            db.execute('UPDATE recurring SET active=0 WHERE id=?',(int(d['id']),))
+        elif path=='/api/site':
+            allowed={e['key']:e for e in site_entries()}
+            updates=d.get('updates',{})
+            if not isinstance(updates,dict) or len(updates)>len(allowed):
+                raise ValueError('بيانات المحتوى غير صحيحة')
+            for key,value in updates.items():
+                if key not in allowed or not isinstance(value,str) or len(value)>10000:
+                    raise ValueError('محتوى غير صالح')
+                if allowed[key]['kind'] in ('image','link'):
+                    parsed=urlsplit(value)
+                    schemes=('','https','http') if allowed[key]['kind']=='image' else ('','https','http','mailto','tel')
+                    if parsed.scheme not in schemes or value.startswith('//') or any(c in value for c in ('\n','\r','\\')):
+                        raise ValueError('استخدم رابطًا آمنًا للصورة أو الوجهة')
+                if value==allowed[key]['value']:
+                    db.execute('DELETE FROM site_content WHERE key=?',(key,))
+                else:
+                    db.execute('INSERT OR REPLACE INTO site_content VALUES(?,?)',(key,value))
+        else:
+            raise ValueError('العملية غير موجودة')
+
+def main():
+    init()
+    server=ThreadingHTTPServer(('0.0.0.0',int(os.environ.get('PORT','80'))),Handler)
+    server.serve_forever()
+
+if __name__=='__main__':
+    main()
