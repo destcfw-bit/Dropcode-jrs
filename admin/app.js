@@ -5,7 +5,7 @@ const money = n => (n / 1000).toLocaleString('en-US', {minimumFractionDigits:3,m
 const sum = (rows,key='amount') => rows.reduce((n,r)=>n+r[key],0);
 let state,csrf,now,toastTimer;
 let siteEntries=[];
-async function loadSite(){const result=await api('site');siteEntries=result.entries;$('#site-fields').innerHTML=siteEntries.map(e=>'<label class="site-field" data-site-key="'+e.key+'"><small>'+({text:'نص',link:'رابط',image:'رابط صورة',description:'وصف الموقع'}[e.kind])+' · '+esc(e.label||e.original.trim().slice(0,100))+'</small>'+(e.kind==='link'||e.kind==='image'?'<input value="'+esc(e.value)+'">':'<textarea>'+esc(e.value)+'</textarea>')+'</label>').join('');}
+async function loadSite(){const result=await api('site');siteEntries=result.entries;$('#site-fields').innerHTML=siteEntries.map(e=>'<label class="site-field" data-site-key="'+e.key+'"><small>'+({text:'نص',link:'رابط',image:'رابط صورة',description:'وصف الموقع'}[e.kind]||'محتوى')+' · '+esc(e.label||e.original.trim().slice(0,100))+'</small>'+(e.kind==='link'||e.kind==='image'?'<input value="'+esc(e.value)+'">':'<textarea>'+esc(e.value)+'</textarea>')+'</label>').join('');}
 function toast(message,error=false){$('#toast').textContent=message;$('#toast').className=error?'error':'';$('#toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('#toast').hidden=true,7000);}
 async function api(path,data){
   let r;
@@ -31,8 +31,9 @@ function render(){
   const expenses=state.expenses.filter(r=>r.due.startsWith(month));
   const cashExpenses=state.expenses.filter(r=>r.paid?.startsWith(month));
   const debtors=state.groups.filter(g=>balance(g.id)>0).sort((a,b)=>balance(b.id)-balance(a.id));
-  const cards=[['اشتراكات مستحقة خلال الشهر',sum(invoices),'الفواتير الصادرة، يشمل الرصيد السابق بتاريخ إدخاله'],['المقبوض فعليًا',sum(payments),'جميع الدفعات التي قبضتها خلال الشهر'],['المتبقي عند القروبات',sum(debtors.map(g=>({amount:balance(g.id)}))),'تراكمي حتى تاريخ نهاية الفترة'],['المصاريف المدفوعة',sum(cashExpenses),'المصاريف حسب تاريخ الدفع'],['صافي الربح المحاسبي',sum(invoices)-sum(expenses),'اشتراكات الشهر − مصاريف الشهر المستحقة'],['صافي النقد',sum(payments)-sum(cashExpenses),'المقبوض خلال الشهر − المدفوع خلال الشهر']];
-  $('#stats').innerHTML=cards.map(([title,n,description])=>'<article class="stat"><span>'+title+'</span><strong class="'+(n<0?'negative':'positive')+'">'+money(n)+' <small>د.أ</small></strong><em>'+description+'</em></article>').join('');
+  const signed=n=>n<0?'bad':'good';
+  const cards=[['اشتراكات مستحقة خلال الشهر',sum(invoices),'الفواتير الصادرة، يشمل الرصيد السابق بتاريخ إدخاله','neutral'],['المقبوض فعليًا',sum(payments),'جميع الدفعات التي قبضتها خلال الشهر','good'],['المتبقي عند القروبات',sum(debtors.map(g=>({amount:balance(g.id)}))),'تراكمي حتى تاريخ نهاية الفترة','due'],['المصاريف المدفوعة',sum(cashExpenses),'المصاريف حسب تاريخ الدفع','neutral'],['صافي الربح المحاسبي',sum(invoices)-sum(expenses),'اشتراكات الشهر − مصاريف الشهر المستحقة',signed(sum(invoices)-sum(expenses))],['صافي النقد',sum(payments)-sum(cashExpenses),'المقبوض خلال الشهر − المدفوع خلال الشهر',signed(sum(payments)-sum(cashExpenses))]];
+  $('#stats').innerHTML=cards.map(([title,n,description,tone])=>'<article class="stat '+tone+'"><span>'+title+'</span><strong>'+money(n)+' <small>د.أ</small></strong><em>'+description+'</em></article>').join('');
   $('#debtors').innerHTML=table(['القروب','الجلسة','المتبقي','الإجراءات'],debtors.map(g=>[esc(g.name),esc(g.session),'<b class="number">'+money(balance(g.id))+'</b>','<div class="actions"><button data-pay="'+g.id+'">دفعة جديدة</button><button class="ghost" data-statement="'+g.id+'">كشف حساب</button>'+whatsapp(g)+'</div>']));
   const query=$('#search').value.trim().toLowerCase();
   $('#group-list').innerHTML=table(['القروب / الجلسة','الاشتراك الشهري (كل 30 يوم)','تاريخ البداية','التجديد القادم','الرصيد المتراكم','الحالة','الإجراءات'],state.groups.filter(g=>[g.name,g.owner,g.session,g.phone].join(' ').toLowerCase().includes(query)).map(g=>[esc(g.name)+'<small>'+esc(g.session)+'</small>',money(g.amount),esc(g.start),g.next_due?esc(g.next_due):'متوقف',money(balance(g.id)),g.active?'<span class="badge">نشط</span>':'<span class="badge off">متوقف</span>',groupActions(g)]));
@@ -41,6 +42,7 @@ function render(){
   $('#recurring-list').innerHTML=table(['المصروف','الشهري','يوم الاستحقاق','الحالة','الإجراء'],state.recurring.map(e=>[esc(e.name),money(e.amount),e.day,e.active?'نشط':'متوقف',e.active?'<button class="ghost" data-stop="'+e.id+'">إيقاف التكرار</button>':'—']));
 }
 function whatsapp(g){const phone=(g.phone||'').replace(/\D/g,'');if(!phone)return '';const message='مرحبًا '+(g.owner||'')+'، تذكير بمستحقات اشتراك قروب '+g.name+' لدى DROP CODE. المبلغ المتبقي '+money(balance(g.id))+' دينار حتى '+cutoff()+'. شكرًا إلك.';return '<a href="https://wa.me/'+phone+'?text='+encodeURIComponent(message)+'" target="_blank" rel="noopener">مطالبة واتساب ↗</a>';}
+$('#modal').addEventListener('click',event=>{if(event.target===event.currentTarget){const r=event.currentTarget.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)event.currentTarget.close();}});
 function modal(title,body){$('#modal-title').textContent=title;$('#modal-body').innerHTML=body;$('#modal').showModal();}
 function field(label,name,type='text',value='',extra=''){return '<label>'+label+'<input type="'+type+'" name="'+name+'" value="'+esc(value)+'" '+extra+'></label>';}
 function fileField(){return '<label class="wide">صورة التحويل (اختياري، حتى 3 ميجابايت)<input name="receipt" type="file" accept="image/png,image/jpeg,image/webp"></label>';}
@@ -71,7 +73,7 @@ function statement(id){const g=state.groups.find(g=>g.id===id);const rows=[...st
 document.addEventListener('click',async event=>{
   const b=event.target.closest('button');if(!b)return;
   try{
-    if(b.dataset.tab){document.querySelectorAll('.panel').forEach(p=>p.hidden=p.id!==b.dataset.tab);document.querySelectorAll('nav button').forEach(n=>n.classList.toggle('selected',n===b));$('#page-title').textContent=b.textContent.slice(2);if(b.dataset.tab==='site'&&!siteEntries.length)await loadSite();}
+    if(b.dataset.tab){document.querySelectorAll('.panel').forEach(p=>p.hidden=p.id!==b.dataset.tab);document.querySelectorAll('nav button').forEach(n=>n.classList.toggle('selected',n===b));$('#page-title').textContent=b.dataset.title||b.textContent.trim();window.scrollTo({top:0});b.scrollIntoView({block:'nearest',inline:'nearest'});if(b.dataset.tab==='site'&&!siteEntries.length)await loadSite();}
     if(b.dataset.action==='group')groupForm();if(b.dataset.action==='payment')paymentForm();if(b.dataset.action==='expense')expenseForm();
     if(b.dataset.delete)deleteGroup(Number(b.dataset.delete));if(b.dataset.edit)groupForm(Number(b.dataset.edit));if(b.dataset.pay)paymentForm(Number(b.dataset.pay));if(b.dataset.statement)statement(Number(b.dataset.statement));if(b.dataset.expensePay)expensePayForm(Number(b.dataset.expensePay));
     if(b.dataset.stop){if(confirm('إيقاف تكرار هذا المصروف؟ المصاريف السابقة تبقى محفوظة.')){await api('recurring/stop',{id:Number(b.dataset.stop)});await refresh();toast('تم إيقاف التكرار');}}
