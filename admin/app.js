@@ -4,8 +4,6 @@ const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const money = n => (n / 1000).toLocaleString('en-US', {minimumFractionDigits:3,maximumFractionDigits:3});
 const sum = (rows,key='amount') => rows.reduce((n,r)=>n+r[key],0);
 let state,csrf,now,toastTimer;
-let siteEntries=[];
-async function loadSite(){const result=await api('site');siteEntries=result.entries;$('#site-fields').innerHTML=siteEntries.map(e=>'<label class="site-field" data-site-key="'+e.key+'"><small>'+({text:'نص',link:'رابط',image:'رابط صورة',description:'وصف الموقع'}[e.kind]||'محتوى')+' · '+esc(e.label||e.original.trim().slice(0,100))+'</small>'+(e.kind==='link'||e.kind==='image'?'<input value="'+esc(e.value)+'">':'<textarea>'+esc(e.value)+'</textarea>')+'</label>').join('');}
 function toast(message,error=false){$('#toast').textContent=message;$('#toast').className=error?'error':'';$('#toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('#toast').hidden=true,7000);}
 async function api(path,data){
   let r;
@@ -73,7 +71,7 @@ function statement(id){const g=state.groups.find(g=>g.id===id);const rows=[...st
 document.addEventListener('click',async event=>{
   const b=event.target.closest('button');if(!b)return;
   try{
-    if(b.dataset.tab){document.querySelectorAll('.panel').forEach(p=>p.hidden=p.id!==b.dataset.tab);document.querySelectorAll('nav button').forEach(n=>n.classList.toggle('selected',n===b));$('#page-title').textContent=b.dataset.title||b.textContent.trim();window.scrollTo({top:0});b.scrollIntoView({block:'nearest',inline:'nearest'});if(b.dataset.tab==='site'&&!siteEntries.length)await loadSite();}
+    if(b.dataset.tab){document.querySelectorAll('.panel').forEach(p=>p.hidden=p.id!==b.dataset.tab);document.querySelectorAll('nav button').forEach(n=>n.classList.toggle('selected',n===b));$('#page-title').textContent=b.dataset.title||b.textContent.trim();window.scrollTo({top:0});b.scrollIntoView({block:'nearest',inline:'nearest'});document.body.classList.toggle('editing',b.dataset.tab==='site');if(b.dataset.tab==='site')await openEditor();}
     if(b.dataset.action==='group')groupForm();if(b.dataset.action==='payment')paymentForm();if(b.dataset.action==='expense')expenseForm();
     if(b.dataset.delete)deleteGroup(Number(b.dataset.delete));if(b.dataset.edit)groupForm(Number(b.dataset.edit));if(b.dataset.pay)paymentForm(Number(b.dataset.pay));if(b.dataset.statement)statement(Number(b.dataset.statement));if(b.dataset.expensePay)expensePayForm(Number(b.dataset.expensePay));
     if(b.dataset.stop){if(confirm('إيقاف تكرار هذا المصروف؟ المصاريف السابقة تبقى محفوظة.')){await api('recurring/stop',{id:Number(b.dataset.stop)});await refresh();toast('تم إيقاف التكرار');}}
@@ -81,8 +79,6 @@ document.addEventListener('click',async event=>{
   }catch(e){toast(e.message,true);}
 });
 $('#month').addEventListener('change',()=>{if($('#month').value)render();});$('#search').addEventListener('input',()=>render());
-$('#site-search').addEventListener('input',event=>{const q=event.target.value.toLowerCase();document.querySelectorAll('.site-field').forEach(el=>el.hidden=!(el.textContent+' '+el.querySelector('input,textarea').value).toLowerCase().includes(q));});
-$('#save-site').addEventListener('click',async event=>{const button=event.currentTarget;button.disabled=true;try{const updates={};document.querySelectorAll('[data-site-key]').forEach(el=>{const value=el.querySelector('input,textarea').value;const original=siteEntries.find(e=>e.key===el.dataset.siteKey);if(value!==original.value)updates[el.dataset.siteKey]=value;});await api('site',{updates});await loadSite();toast('تم حفظ محتوى الموقع');}catch(e){toast(e.message,true);}finally{button.disabled=false;}});
 $('#logout').addEventListener('click',async()=>{try{await api('logout',{});showLogin();}catch(e){toast(e.message,true);}});
 $('#change-password').addEventListener('click',()=>{
   modal('تغيير كلمة المرور',form(field('كلمة المرور الحالية','current_password','password','','required autocomplete="current-password"')+field('كلمة المرور الجديدة (6 خانات على الأقل)','new_password','password','','required minlength="6" maxlength="256" autocomplete="new-password"')+field('تأكيد كلمة المرور الجديدة','confirm_password','password','','required minlength="6" maxlength="256" autocomplete="new-password"'),'تغيير كلمة المرور'));

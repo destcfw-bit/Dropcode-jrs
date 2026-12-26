@@ -1,6 +1,6 @@
 'use strict';
-const SHELL_CACHE = 'dropcode-admin-shell-v2';
-const SHELL = ['/admin/', '/admin/app.js', '/admin/style.css'];
+const SHELL_CACHE = 'dropcode-admin-shell-v3';
+const SHELL = ['/admin/', '/admin/app.js', '/admin/editor.js', '/admin/style.css'];
 const PUBLIC_ICONS = ['/assets/admin-icon-192.png', '/assets/icon-512.png', '/assets/icon-180.png'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(SHELL_CACHE).then(cache => cache.addAll(SHELL)));

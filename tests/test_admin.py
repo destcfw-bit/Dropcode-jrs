@@ -1,3 +1,4 @@
+import base64
 import http.cookiejar
 import importlib.util
 import json
@@ -219,17 +220,84 @@ class AdminTest(unittest.TestCase):
         s.init()  # Restart initialization preserves all records and password.
         self.assertEqual(len(self.request('/api/state')[1]['payments']),1)
 
-    def test_site_editor_escapes_html_and_rejects_script_links(self):
+    def site(self):
+        return self.request('/api/site')[1]
+
+    def draft(self,state,rev=None):
+        return self.request('/api/site/draft',{'state':state,'rev':self.site()['rev'] if rev is None else rev})
+
+    def publish(self):
+        return self.request('/api/site/publish',{'rev':self.site()['rev']})[0]
+
+    def test_untouched_site_is_served_exactly_as_shipped(self):
+        for path,file in (('/','index.html'),('/guide','guide.html'),('/js/main.js','js/main.js'),('/css/style.css','css/style.css')):
+            self.assertEqual(self.request(path)[1],(s.ROOT/file).read_bytes())
+
+    def test_site_draft_publish_restore_and_escaping(self):
         self.login()
-        entries=self.request('/api/site')[1]['entries']
-        text=next(e for e in entries if e['kind']=='text')
-        link=next(e for e in entries if e['kind']=='link')
-        self.assertEqual(self.request('/api/site',{'updates':{link['key']:'javascript:alert(1)'}})[0],400)
-        self.assertEqual(self.request('/api/site',{'updates':{text['key']:'<img src=x onerror=alert(1)>'}})[0],200)
+        data=self.site();state=data['state'];entries=data['entries']['index']
+        text=next(e for e in entries if e['kind']=='text');link=next(e for e in entries if e['kind']=='link')
+        script=next(e for e in data['entries']['script'] if e['value']=='كابتن سامر')
+        for bad in ('javascript:alert(1)','JaVaScRiPt:alert(1)','//evil.test','data:text/html,x'):
+            self.assertEqual(self.draft({**state,'texts':{link['key']:bad}})[0],400)
+        state['texts']={text['key']:'<img src=x onerror=alert(1)>',script['key']:"x';alert(1);//<b>\\"}
+        self.assertEqual(self.draft(state)[0],200)
+        self.assertNotIn(b'onerror',self.request('/')[1])          # drafts are private
+        self.assertIn(b'onerror',self.request('/site-preview/index.html')[1])
+        self.assertEqual(self.request('/site-preview/index.html',client=urllib.request.build_opener())[0],404)
+        self.assertEqual(self.draft(state,rev=0)[0],400)           # stale tab
+        self.assertEqual(self.publish(),200)
         html=self.request('/')[1].decode()
-        self.assertIn('&lt;img src=x onerror=alert(1)&gt;',html)
-        self.assertNotIn('<img src=x onerror=alert(1)>',html)
-        self.assertEqual(self.request('/api/site',{'updates':{text['key']:text['original']}})[0],200)
+        self.assertIn('&lt;img src=x onerror=alert(1)&gt;',html);self.assertNotIn('<img src=x',html)
+        self.assertIn("x\\';alert(1);// b \\\\'",self.request('/js/main.js')[1].decode())
+        first=self.site()['versions'][-1]['id']
+        self.assertEqual(self.request('/api/site/restore',{'id':first})[0],200)
+        self.assertEqual(self.publish(),200)
+        self.assertEqual(self.request('/')[1],(s.ROOT/'index.html').read_bytes())
+
+    def test_site_lists_copy_hide_reorder_phone_colour_and_images(self):
+        self.login()
+        state=self.site()['state']
+        gallery=next(n for n in self.nodes(s.site_editor.tree('index').root) if n.classes==['gallery'])
+        title=next(e for e in self.site()['entries']['index'] if e['value']=='Click Plus')
+        state['lists']={gallery.list_key:['1','0','1~ab12','!2']}
+        state['texts']={title['key']+'~ab12':'مشروع جديد'}
+        state['phone']='962791234567';state['color']='#3B82F6'
+        self.assertEqual(self.draft(state)[0],200);self.assertEqual(self.publish(),200)
+        html=self.request('/')[1].decode()
+        self.assertEqual(html.count('class="proj reveal"'),8)
+        self.assertLess(html.index('>Click Plus<'),html.index('>TiGER X25<'));self.assertIn('>مشروع جديد<',html)
+        self.assertNotIn('962794444120',html);self.assertIn('+962 7 9123 4567',html)
+        self.assertNotIn('962794444120',self.request('/js/main.js')[1].decode())
+        self.assertNotIn('--green: #22C55E',self.request('/css/style.css')[1].decode())
+        for lists in ({gallery.list_key:['0','0']},{gallery.list_key:['0"onclick']},{gallery.list_key:'0'}):
+            self.assertEqual(self.draft({**state,'lists':lists})[0],400)
+        self.assertEqual(self.draft({**state,'color':'red;}'})[0],400)
+        main=next(n for n in self.nodes(s.site_editor.tree('index').root) if n.tag=='main')
+        build=[c.attrs.get('id') for c in main.children if id(c) in main.items].index('build')
+        self.assertEqual(self.draft({**state,'lists':{main.list_key:['!%d'%build]}})[0],200);self.publish()
+        html=self.request('/')[1].decode()
+        self.assertNotIn('id="build"',html);self.assertNotIn('<li><a href="#build">',html)
+        url=self.request('/api/site/image',{'image':'data:image/png;base64,'+base64.b64encode(b'png').decode()})[1]['url']
+        self.assertEqual(self.request(url)[1],b'png')
+        self.assertEqual(self.request('/api/site/image',{'image':'data:image/svg+xml;base64,AAAA'})[0],400)
+
+    def nodes(self,node):
+        for child in node.children:
+            if isinstance(child,s.site_editor.Node):
+                yield child
+                yield from self.nodes(child)
+
+    def test_edits_from_the_first_editor_are_kept(self):
+        old=s.SiteParser((s.ROOT/'index.html').read_text()).entries
+        title=next(e for e in old if e['value']=='TiGER X25');link=next(e for e in old if e['value']=='#groups')
+        with s.connect() as db:
+            db.execute("DELETE FROM settings WHERE key='site_v2'")
+            db.executemany('INSERT INTO site_content VALUES(?,?)',[(title['key'],'TiGER & Co'),(link['key'],'#work'),('project-image-2','/assets/icon-512.png')])
+        s.init();s.init()
+        html=self.request('/')[1].decode()
+        self.assertIn('>TiGER &amp; Co<',html);self.assertIn('<li><a href="#work">شرح القروبات',html)
+        self.assertEqual(html.count('<div class="proj-art"><img src="/assets/icon-512.png"'),1)
 
     def test_six_character_password_setup_and_rotation(self):
         with s.connect() as db:

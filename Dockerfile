@@ -6,7 +6,7 @@ COPY css ./css
 COPY js ./js
 COPY assets ./assets
 COPY admin ./admin
-COPY server.py ./
+COPY server.py site_editor.py ./
 ENV PORT=80 DATA_DIR=/data PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
 VOLUME ["/data"]
 USER dropcode

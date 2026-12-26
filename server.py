@@ -21,7 +21,8 @@ from http import cookies
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from zoneinfo import ZoneInfo
-from urllib.parse import unquote, urlsplit
+from urllib.parse import unquote
+import site_editor
 
 ROOT = Path(__file__).parent
 DATA = Path(os.environ.get('DATA_DIR', '/data'))
@@ -47,6 +48,9 @@ def init():
         CREATE TABLE IF NOT EXISTS settings(key TEXT PRIMARY KEY,value TEXT NOT NULL);
         CREATE TABLE IF NOT EXISTS site_content(key TEXT PRIMARY KEY,value TEXT NOT NULL);
         CREATE TABLE IF NOT EXISTS sessions(token TEXT PRIMARY KEY,csrf TEXT,expires INTEGER);
+        CREATE TABLE IF NOT EXISTS site_versions(id INTEGER PRIMARY KEY,saved TEXT NOT NULL,data TEXT NOT NULL);
+        CREATE TABLE IF NOT EXISTS site_draft(id INTEGER PRIMARY KEY CHECK(id=1),rev INTEGER NOT NULL,data TEXT NOT NULL);
+        CREATE TABLE IF NOT EXISTS site_images(id INTEGER PRIMARY KEY,mime TEXT NOT NULL,body BLOB NOT NULL);
         CREATE TABLE IF NOT EXISTS attempts(ip TEXT PRIMARY KEY,count INTEGER,expires INTEGER);
         CREATE TABLE IF NOT EXISTS groups(id INTEGER PRIMARY KEY,name TEXT NOT NULL,owner TEXT,phone TEXT,session TEXT,
           amount INTEGER NOT NULL CHECK(amount>=0),start TEXT NOT NULL,day INTEGER NOT NULL,active INTEGER NOT NULL DEFAULT 1,notes TEXT);
@@ -79,6 +83,7 @@ def init():
         db.execute('''UPDATE groups SET billing_anchor=COALESCE(
             (SELECT MAX(due) FROM invoices WHERE group_id=groups.id AND period!='opening'),start)
             WHERE billing_anchor IS NULL''')
+        migrate_site(db)
         if not db.execute("SELECT 1 FROM settings WHERE key='password'").fetchone():
             password = os.environ.get('ADMIN_PASSWORD', '')
             if len(password) >= 6:
@@ -155,7 +160,7 @@ def text(data,key,required=False):
         raise ValueError('يرجى تعبئة البيانات المطلوبة')
     return value
 
-def receipt(db,data):
+def receipt(db,data,table='receipts'):
     value=data.get('receipt')
     if not value:
         return None
@@ -167,9 +172,9 @@ def receipt(db,data):
         body=base64.b64decode(encoded,validate=True)
         if len(body)>3*1024*1024:
             raise ValueError()
-        return db.execute('INSERT INTO receipts(mime,body) VALUES(?,?)',(mime,body)).lastrowid
+        return db.execute(f'INSERT INTO {table}(mime,body) VALUES(?,?)',(mime,body)).lastrowid
     except (ValueError,IndexError):
-        raise ValueError('صورة التحويل يجب أن تكون PNG أو JPG أو WebP وحجمها أقل من 3 ميجابايت')
+        raise ValueError('الصورة يجب أن تكون PNG أو JPG أو WebP وحجمها أقل من 3 ميجابايت')
 
 class SiteParser(HTMLParser):
     """Expose text and public URL attributes while preserving original markup."""
@@ -214,33 +219,54 @@ class SiteParser(HTMLParser):
         if not self.blocked and data.strip():
             self.add(self.position(),self.position()+len(data),data,'text')
 
-def site_entries():
-    source=(ROOT/'index.html').read_text()
-    entries=SiteParser(source).entries
-    for i,_ in enumerate(re.finditer(r'<div class="proj-art">.*?</div>',source,re.S),1):
-        entries.append(dict(key=f'project-image-{i}',kind='image',value='',label=f'صورة المشروع {i}'))
-    return entries
-
-def render_site(db):
-    source=(ROOT/'index.html').read_text()
+def migrate_site(db):
+    """Move edits made in the first version of the editor to the new format, once."""
+    if db.execute("SELECT 1 FROM settings WHERE key='site_v2'").fetchone():
+        return
     overrides=dict(db.execute('SELECT key,value FROM site_content').fetchall())
-    for e in reversed(SiteParser(source).entries):
-        if e['key'] in overrides:
-            source=source[:e['start']]+escape(overrides[e['key']],quote=True)+source[e['end']:]
-    image_index=0
-    def project_image(match):
-        nonlocal image_index
-        image_index+=1
-        url=overrides.get(f'project-image-{image_index}','')
-        return '<div class="proj-art"><img src="'+escape(url,quote=True)+'" alt="صورة المشروع" loading="lazy" style="width:100%;height:100%;object-fit:cover"></div>' if url else match.group(0)
-    source=re.sub(r'<div class="proj-art">.*?</div>',project_image,source,flags=re.S)
-    return source.encode()
+    if overrides and not db.execute('SELECT 1 FROM site_versions').fetchone():
+        try:
+            state=site_editor.migrate(overrides,SiteParser((ROOT/'index.html').read_text(encoding='utf-8')).entries)
+            save_version(db,state)
+        except ValueError:
+            return
+    db.execute("INSERT INTO settings VALUES('site_v2','1')")
+
+def save_version(db,state):
+    db.execute('INSERT INTO site_versions(saved,data) VALUES(?,?)',(datetime.now(TZ).strftime('%Y-%m-%d %H:%M'),json.dumps(state,ensure_ascii=False)))
+    db.execute('DELETE FROM site_versions WHERE id NOT IN (SELECT id FROM site_versions ORDER BY id DESC LIMIT 40)')
+
+def published(db):
+    row=db.execute('SELECT data FROM site_versions ORDER BY id DESC LIMIT 1').fetchone()
+    return json.loads(row['data']) if row else dict(site_editor.EMPTY)
+
+def draft(db):
+    row=db.execute('SELECT rev,data FROM site_draft').fetchone()
+    return (row['rev'],json.loads(row['data'])) if row else (0,published(db))
+
+def set_draft(db,state,rev=None):
+    current=draft(db)[0]
+    if rev is not None and rev!=current:
+        raise ValueError('المحتوى مفتوح بصفحة ثانية وتغيّر هناك. حدّث الصفحة وكمّل من آخر نسخة')
+    db.execute('INSERT OR REPLACE INTO site_draft VALUES(1,?,?)',(current+1,json.dumps(state,ensure_ascii=False)))
+    return current+1
 
 # Public pages: only our own scripts plus the one inline snippet in <head>.
 INLINE_SCRIPT="document.documentElement.classList.add('js');"
 PUBLIC_CSP=("default-src 'self'; script-src 'self' 'sha256-"+base64.b64encode(hashlib.sha256(INLINE_SCRIPT.encode()).digest()).decode()+"'; "
             "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; "
             "img-src 'self' data: https: http:; connect-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'")
+
+EDIT_CSP=PUBLIC_CSP.replace("frame-ancestors 'none'","frame-ancestors 'self'").replace(PUBLIC_CSP.split('; ')[1],"script-src 'none'")
+EDIT_STYLE='''<style>*,*::before,*::after{animation:none!important;transition:none!important}
+html{scroll-behavior:auto!important}body{cursor:default}.demo-panel[hidden]{display:grid!important}.bg-aurora,.bg-grid,#matrix,.cursor-glow{pointer-events:none!important}
+.cz .a,.cz .b{position:static!important;opacity:1!important;transform:none!important}.cz .b{margin-top:6px;color:#BBF7D0}
+[data-dc-t],[data-dc-a],[data-dc-img],[data-dc-item]:not([data-dc-section]){cursor:pointer}
+[data-dc-t]:hover,[data-dc-img]:hover{outline:2px dashed #facc15!important;outline-offset:3px}
+[data-dc-on]{outline:3px solid #facc15!important;outline-offset:4px}
+[data-dc-hidden]{opacity:.32!important;filter:grayscale(1)!important}
+[data-dc-section][data-dc-hidden]{max-height:150px;overflow:hidden!important;border:2px dashed #f87171}
+@media(min-width:900px){.hero-fallback{margin:auto}}</style>'''
 
 class Handler(SimpleHTTPRequestHandler):
     extensions_map={**SimpleHTTPRequestHandler.extensions_map,'.webmanifest':'application/manifest+json'}
@@ -254,12 +280,17 @@ class Handler(SimpleHTTPRequestHandler):
     def end_headers(self):
         self.send_header('X-Content-Type-Options','nosniff')
         self.send_header('Referrer-Policy','same-origin')
-        self.send_header('X-Frame-Options','DENY')
+        editing=self.path.startswith('/site-preview/')
+        self.send_header('X-Frame-Options','SAMEORIGIN' if editing else 'DENY')
         self.send_header('Strict-Transport-Security','max-age=31536000')
         if self.path.startswith(('/admin','/api')):
             self.send_header('Cache-Control','no-store')
             self.send_header('X-Robots-Tag','noindex, nofollow')
-            self.send_header('Content-Security-Policy',"default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'")
+            self.send_header('Content-Security-Policy',"default-src 'self'; img-src 'self' data: https:; style-src 'self'; script-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'")
+        elif editing:
+            self.send_header('Cache-Control','no-store')
+            self.send_header('X-Robots-Tag','noindex, nofollow')
+            self.send_header('Content-Security-Policy',EDIT_CSP if self.path.endswith('?edit') else PUBLIC_CSP)
         else:
             self.send_header('Content-Security-Policy',PUBLIC_CSP)
         super().end_headers()
@@ -311,9 +342,11 @@ class Handler(SimpleHTTPRequestHandler):
                         g['next_due']=next_due(g)
                     return self.reply(200,dict(data,today=today()))
                 if path=='/api/site':
-                    overrides=dict(db.execute('SELECT key,value FROM site_content').fetchall())
-                    entries=[dict(key=e['key'],kind=e['kind'],label=e.get('label',''),original=e['value'],value=overrides.get(e['key'],e['value'])) for e in site_entries()]
-                    return self.reply(200,{'entries':entries})
+                    rev,state=draft(db)
+                    return self.reply(200,{'rev':rev,'state':state,'changed':state!=published(db),
+                        'entries':{page:site_editor.entries(page,state) for page in ('index','guide','script')},
+                        'versions':[dict(r) for r in db.execute('SELECT id,saved FROM site_versions ORDER BY id DESC')],
+                        'defaults':{'phone':site_editor.PHONE,'color':site_editor.COLOR}})
                 if path.startswith('/api/receipts/'):
                     r=db.execute('SELECT * FROM receipts WHERE id=?',(path.rsplit('/',1)[-1],)).fetchone()
                     if r:
@@ -323,15 +356,17 @@ class Handler(SimpleHTTPRequestHandler):
                         self.end_headers()
                         return self.wfile.write(r['body'])
                 return self.reply(404,{'error':'غير موجود'})
-        if path in ('/','/index.html'):
+        if path.startswith('/site-preview/'):
+            return self.preview(path[len('/site-preview/'):])
+        if path.startswith('/media/'):
             with connect() as db:
-                body=render_site(db)
-            self.send_response(200)
-            self.send_header('Content-Type','text/html; charset=utf-8')
-            self.send_header('Content-Length',str(len(body)))
-            self.send_header('Cache-Control','no-cache')
-            self.end_headers()
-            return self.wfile.write(body)
+                image=db.execute('SELECT mime,body FROM site_images WHERE id=?',(path[7:],)).fetchone() if path[7:].isdecimal() else None
+            if not image:
+                return self.send_error(404)
+            return self.content(image['body'],image['mime'],'public, max-age=31536000, immutable')
+        content=self.site_file({'/':'index.html','/guide':'guide.html'}.get(path,path[1:]),published)
+        if content:
+            return self.content(*content)
         if path=='/admin':
             self.send_response(308)
             self.send_header('Location','/admin/')
@@ -341,13 +376,64 @@ class Handler(SimpleHTTPRequestHandler):
         if path.rstrip('/')=='/admin':
             self.path='/admin/index.html'
         elif path.startswith('/admin/'):
-            if path not in ('/admin/index.html','/admin/app.js','/admin/style.css','/admin/sw.js','/admin/manifest.webmanifest'):
+            if path not in ('/admin/index.html','/admin/app.js','/admin/editor.js','/admin/style.css','/admin/sw.js','/admin/manifest.webmanifest'):
                 return self.send_error(404)
         elif path not in ('/','/index.html','/guide','/guide.html','/404.html','/robots.txt','/sitemap.xml','/site.webmanifest') and not path.startswith(('/css/','/js/','/assets/')):
             return self.send_error(404)
         if path=='/guide':
             self.path='/guide.html'
         return super().do_GET()
+
+    def content(self,body,mime,cache='no-cache'):
+        tag='"'+hashlib.sha256(body).hexdigest()[:20]+'"'
+        fresh=cache!='no-store' and self.headers.get('If-None-Match')==tag
+        self.send_response(304 if fresh else 200)
+        if cache!='no-store':
+            self.send_header('ETag',tag)
+            self.send_header('Cache-Control',cache)
+        if not fresh:
+            self.send_header('Content-Type',mime)
+            self.send_header('Content-Length',str(len(body)))
+        self.end_headers()
+        if not fresh and self.command!='HEAD':
+            self.wfile.write(body)
+
+    def site_file(self,name,source,edit=False):
+        """A page, script or style with the owner's edits applied."""
+        if name not in ('index.html','guide.html','js/main.js','css/style.css'):
+            return None
+        with connect() as db:
+            state=source(db)
+        if name=='js/main.js':
+            return site_editor.render_script(state).encode(),'text/javascript; charset=utf-8'
+        if name=='css/style.css':
+            return site_editor.render_style(state).encode(),'text/css; charset=utf-8'
+        return site_editor.render_page(name[:-5],state,edit).encode(),'text/html; charset=utf-8'
+
+    def preview(self,name):
+        with connect() as db:
+            if not self.auth(db):
+                return self.send_error(404)
+        if name.startswith('assets/'):
+            self.path='/'+name
+            return super().do_GET()
+        edit=self.path.endswith('?edit')
+        content=self.site_file(name,lambda db:draft(db)[1],edit)
+        if not content:
+            return self.send_error(404)
+        body,mime=content
+        if edit:
+            body=body.replace(b'</head>',EDIT_STYLE.encode()+b'</head>',1)
+        self.content(body,mime,'no-store')
+
+    def do_HEAD(self):
+        path=unquote(self.path.split('?')[0])
+        content=self.site_file({'/':'index.html','/guide':'guide.html'}.get(path,path[1:]),published)
+        if content:
+            return self.content(*content)
+        if path.startswith(('/api','/admin','/site-preview','/media')) or not path.startswith('/assets/') and path not in ('/404.html','/robots.txt','/sitemap.xml','/site.webmanifest'):
+            return self.send_error(404)
+        return super().do_HEAD()
 
     def do_POST(self):
         try:
@@ -366,9 +452,9 @@ class Handler(SimpleHTTPRequestHandler):
                 if not hmac.compare_digest(self.headers.get('X-CSRF-Token',''),session['csrf']):
                     return self.reply(403,{'error':'حدّث الصفحة وحاول مرة ثانية'})
                 generate(db)
-                self.mutate(db,data)
+                result=self.mutate(db,data)
                 db.commit()
-                return self.reply(200,{'ok':True})
+                return self.reply(200,{'ok':True,**(result or {})})
         except (ValueError,KeyError,TypeError) as exc:
             return self.reply(400,{'error':str(exc) if isinstance(exc,ValueError) else 'البيانات غير مكتملة'})
         except sqlite3.IntegrityError:
@@ -497,23 +583,31 @@ class Handler(SimpleHTTPRequestHandler):
                 raise ValueError('المصروف مدفوع أو غير موجود')
         elif path=='/api/recurring/stop':
             db.execute('UPDATE recurring SET active=0 WHERE id=?',(int(d['id']),))
-        elif path=='/api/site':
-            allowed={e['key']:e for e in site_entries()}
-            updates=d.get('updates',{})
-            if not isinstance(updates,dict) or len(updates)>len(allowed):
-                raise ValueError('بيانات المحتوى غير صحيحة')
-            for key,value in updates.items():
-                if key not in allowed or not isinstance(value,str) or len(value)>10000:
-                    raise ValueError('محتوى غير صالح')
-                if allowed[key]['kind'] in ('image','link'):
-                    parsed=urlsplit(value)
-                    schemes=('','https','http') if allowed[key]['kind']=='image' else ('','https','http','mailto','tel')
-                    if parsed.scheme not in schemes or value.startswith('//') or any(c in value for c in ('\n','\r','\\')):
-                        raise ValueError('استخدم رابطًا آمنًا للصورة أو الوجهة')
-                if value==allowed[key]['value']:
-                    db.execute('DELETE FROM site_content WHERE key=?',(key,))
-                else:
-                    db.execute('INSERT OR REPLACE INTO site_content VALUES(?,?)',(key,value))
+        elif path=='/api/site/draft':
+            state=site_editor.validate(d.get('state'))
+            return {'rev':set_draft(db,state,d.get('rev')),'changed':state!=published(db)}
+        elif path=='/api/site/publish':
+            rev,state=draft(db)
+            if d.get('rev')!=rev:
+                raise ValueError('المحتوى تغيّر بصفحة ثانية. حدّث الصفحة وراجع التعديلات قبل النشر')
+            if state!=published(db):
+                if not db.execute('SELECT 1 FROM site_versions').fetchone():
+                    save_version(db,site_editor.EMPTY)
+                save_version(db,site_editor.validate(state))
+        elif path=='/api/site/restore':
+            if d.get('id') is None:
+                state=published(db)
+            else:
+                row=db.execute('SELECT data FROM site_versions WHERE id=?',(int(d['id']),)).fetchone()
+                if not row:
+                    raise ValueError('النسخة غير موجودة')
+                state=site_editor.validate(json.loads(row['data']))
+            set_draft(db,state)
+        elif path=='/api/site/image':
+            image=receipt(db,{'receipt':d.get('image')},'site_images')
+            if not image:
+                raise ValueError('اختر صورة')
+            return {'url':f'/media/{image}'}
         else:
             raise ValueError('العملية غير موجودة')
 

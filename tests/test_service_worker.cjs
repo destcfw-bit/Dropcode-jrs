@@ -14,7 +14,7 @@ const vm=require('node:vm');
     fetch:async()=>{if(failNetwork)throw Error('offline');return new Response('<h1>Private admin shell</h1>',{status:200});}
   });
   let work;handlers.install({waitUntil:promise=>work=promise});await work;
-  assert.deepEqual(precache,['/admin/','/admin/app.js','/admin/style.css']);
+  assert.deepEqual(precache,['/admin/','/admin/app.js','/admin/editor.js','/admin/style.css']);
   handlers.activate({waitUntil:promise=>work=promise});await work;
   assert.deepEqual(deleted,['dropcode-admin-shell-old']);
   const request=(url,method='GET',mode='cors')=>{
