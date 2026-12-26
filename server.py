@@ -236,6 +236,12 @@ def render_site(db):
     source=re.sub(r'<div class="proj-art">.*?</div>',project_image,source,flags=re.S)
     return source.encode()
 
+# Public pages: only our own scripts plus the one inline snippet in <head>.
+INLINE_SCRIPT="document.documentElement.classList.add('js');"
+PUBLIC_CSP=("default-src 'self'; script-src 'self' 'sha256-"+base64.b64encode(hashlib.sha256(INLINE_SCRIPT.encode()).digest()).decode()+"'; "
+            "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; "
+            "img-src 'self' data: https: http:; connect-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'")
+
 class Handler(SimpleHTTPRequestHandler):
     extensions_map={**SimpleHTTPRequestHandler.extensions_map,'.webmanifest':'application/manifest+json'}
     def __init__(self,*args,**kwargs):
@@ -249,11 +255,19 @@ class Handler(SimpleHTTPRequestHandler):
         self.send_header('X-Content-Type-Options','nosniff')
         self.send_header('Referrer-Policy','same-origin')
         self.send_header('X-Frame-Options','DENY')
+        self.send_header('Strict-Transport-Security','max-age=31536000')
         if self.path.startswith(('/admin','/api')):
             self.send_header('Cache-Control','no-store')
             self.send_header('X-Robots-Tag','noindex, nofollow')
             self.send_header('Content-Security-Policy',"default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'")
+        else:
+            self.send_header('Content-Security-Policy',PUBLIC_CSP)
         super().end_headers()
+
+    def list_directory(self,path):
+        # Never expose folder contents.
+        self.send_error(404)
+        return None
 
     def reply(self,status,data,headers=None):
         body=json.dumps(data,ensure_ascii=False).encode()

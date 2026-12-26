@@ -132,6 +132,15 @@ class AdminTest(unittest.TestCase):
         self.clock.return_value='2027-04-28'
         self.assertEqual(len(self.request('/api/state')[1]['expenses']),3)
 
+    def test_security_headers_and_no_directory_listing(self):
+        for path in ('/','/guide','/admin/'):
+            with self.client.open(self.base+path) as r:
+                self.assertIn('max-age=31536000',r.headers['Strict-Transport-Security'])
+                self.assertEqual(len(r.headers.get_all('Content-Security-Policy')),1)
+        for path in ('/assets/','/css/','/js/','/assets/fonts/'):
+            self.assertEqual(self.request(path)[0],404)
+        self.assertEqual(self.request('/css/style.css')[0],200)
+
     def test_renewal_is_exactly_thirty_days_and_initial_invoice_is_immediate(self):
         self.login()
         body=dict(name='العزوة',session='azweh',amount='70',start='2026-12-18',notes='اختبار')
