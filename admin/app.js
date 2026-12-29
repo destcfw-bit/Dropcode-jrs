@@ -22,6 +22,24 @@ function table(headers,rows){return rows.length?'<table><thead><tr>'+headers.map
 function name(id){return state.groups.find(g=>g.id===id)?.name||'—';}
 function receiptLink(id){return id?'<a class="receipt" target="_blank" rel="noopener" href="/api/receipts/'+id+'">صورة التحويل ↗</a>':'—';}
 function groupActions(g){return '<div class="actions"><button data-pay="'+g.id+'">دفعة جديدة</button><button class="ghost" data-statement="'+g.id+'">كشف</button><button class="ghost" data-edit="'+g.id+'">تعديل</button><button class="ghost" data-delete="'+g.id+'">إلغاء الاشتراك</button></div>';}
+function days(n){return n===1?'يوم واحد':n===2?'يومين':n<=10?n+' أيام':n+' يوم';}
+function groupPeriod(g){
+  if(!g.next_due)return '<div class="period">متوقف</div>';
+  const left=Math.round((Date.parse(g.next_due)-Date.parse(now))/864e5);
+  if(g.start>now&&!state.invoices.some(i=>i.group_id===g.id&&i.period!=='opening'))return '<div class="period"><b>يبدأ بعد '+days(left)+'</b></div>';
+  const used=Math.max(0,30-left);
+  return '<div class="period'+(left<=3?' soon':'')+'"><b>باقي '+days(left)+'</b><progress max="30" value="'+used+'" aria-label="أيام الاشتراك المنقضية"></progress><span>'+(used?'مرّ '+days(used)+' من 30':'بدأ اليوم')+'</span></div>';
+}
+// Splits the running balance into the current subscription, what was paid and what is left.
+// previous + subscription - paid always equals balance(g.id).
+function groupAccount(g){
+  const end=cutoff(),bills=state.invoices.filter(i=>i.group_id===g.id&&i.due<=end),pays=state.payments.filter(p=>p.group_id===g.id&&p.date<=end);
+  const since=bills.filter(i=>i.period!=='opening').reduce((m,i)=>i.due>m?i.due:m,'');
+  const current=bills.filter(i=>i.period!=='opening'&&i.due===since),older=sum(bills)-sum(current);
+  const before=older?sum(pays.filter(p=>p.date<since)):0,previous=older-before,paid=sum(pays)-before,left=balance(g.id,end);
+  const line=(label,n,tone='')=>'<div class="'+tone+'"><span>'+label+'</span><b>'+money(n)+'</b></div>';
+  return '<div class="account">'+(previous?line(previous>0?'باقي من قبل':'رصيد مقدم سابق',Math.abs(previous)):'')+(current.length?line('الاشتراك',sum(current)):'')+line('دفع',paid,'paid')+(left<0?line('إله رصيد',-left,'left clear'):line('باقي',left,left?'left':'left clear'))+'</div>';
+}
 function expenseActions(e){return '<div class="actions">'+(e.paid?'':'<button data-expense-pay="'+e.id+'">تم الدفع</button>')+'<button class="ghost" data-expense-edit="'+e.id+'">تعديل</button><button class="ghost danger" data-expense-delete="'+e.id+'">حذف</button></div>';}
 function recurringActions(e){return '<div class="actions">'+(e.active?'<button class="ghost" data-stop="'+e.id+'">إيقاف التكرار</button>':'')+'<button class="ghost" data-recurring-edit="'+e.id+'">تعديل</button><button class="ghost danger" data-recurring-delete="'+e.id+'">حذف</button></div>';}
 function render(){
@@ -36,7 +54,7 @@ function render(){
   $('#stats').innerHTML=cards.map(([title,n,description,tone])=>'<article class="stat '+tone+'"><span>'+title+'</span><strong>'+money(n)+' <small>د.أ</small></strong><em>'+description+'</em></article>').join('');
   $('#debtors').innerHTML=table(['القروب','الجلسة','المتبقي','الإجراءات'],debtors.map(g=>[esc(g.name),esc(g.session),'<b class="number">'+money(balance(g.id))+'</b>','<div class="actions"><button data-pay="'+g.id+'">دفعة جديدة</button><button class="ghost" data-statement="'+g.id+'">كشف حساب</button>'+whatsapp(g)+'</div>']));
   const query=$('#search').value.trim().toLowerCase();
-  $('#group-list').innerHTML=table(['القروب / الجلسة','الاشتراك الشهري (كل 30 يوم)','تاريخ البداية','التجديد القادم','الرصيد المتراكم','الحالة','الإجراءات'],state.groups.filter(g=>[g.name,g.owner,g.session,g.phone].join(' ').toLowerCase().includes(query)).map(g=>[esc(g.name)+'<small>'+esc(g.session)+'</small>',money(g.amount),esc(g.start),g.next_due?esc(g.next_due):'متوقف',money(balance(g.id)),g.active?'<span class="badge">نشط</span>':'<span class="badge off">متوقف</span>',groupActions(g)]));
+  $('#group-list').innerHTML=table(['القروب / الجلسة','الاشتراك الشهري','مدة الاشتراك','الحساب','الحالة','الإجراءات'],state.groups.filter(g=>[g.name,g.owner,g.session,g.phone].join(' ').toLowerCase().includes(query)).map(g=>[esc(g.name)+'<small>'+esc(g.session)+'</small>',money(g.amount),groupPeriod(g),groupAccount(g),g.active?'<span class="badge">نشط</span>':'<span class="badge off">متوقف</span>',groupActions(g)]));
   $('#payment-list').innerHTML=table(['التاريخ','القروب','المبلغ','ملاحظات','الإيصال'],payments.sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id).map(p=>[esc(p.date),esc(name(p.group_id)),money(p.amount),esc(p.notes),receiptLink(p.receipt_id)]));
   $('#expense-list').innerHTML=table(['المصروف','الفئة','المبلغ','الاستحقاق','الدفع','الإيصال','الإجراء'],state.expenses.filter(e=>e.due.startsWith(month)||e.paid?.startsWith(month)).sort((a,b)=>b.due.localeCompare(a.due)).map(e=>[esc(e.name),esc(e.category),money(e.amount),esc(e.due),e.paid?esc(e.paid):'<span class="badge late">غير مدفوع</span>',receiptLink(e.receipt_id),expenseActions(e)]));
   $('#recurring-list').innerHTML=table(['المصروف','الشهري','يوم الاستحقاق','الحالة','الإجراء'],state.recurring.map(e=>[esc(e.name),money(e.amount),e.day,e.active?'نشط':'متوقف',recurringActions(e)]));
