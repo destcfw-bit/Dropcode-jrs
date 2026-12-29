@@ -330,7 +330,12 @@ class Render:
             image = self.state['texts'].get(node.key + suffix, '')
             self.note(node.key + suffix, 'image', '', image)
         if image:
-            out.append('<img src="' + escape(image, quote=True) + '" alt="' + escape(' '.join(plain(node.parent).split())[:80], quote=True) + '" loading="lazy" style="width:100%;height:100%;object-fit:cover">')
+            src, alt = escape(image, quote=True), escape(' '.join(plain(node.parent).split())[:80], quote=True)
+            if 'proj-art' in node.classes:
+                # Logos are shown whole; a blurred copy fills any space around them.
+                out.append(f'<img src="{src}" alt="{alt}" loading="lazy" class="proj-logo"><img src="{src}" alt="" aria-hidden="true" loading="lazy" class="proj-fill">')
+            else:
+                out.append(f'<img src="{src}" alt="{alt}" loading="lazy" style="width:100%;height:100%;object-fit:cover">')
             cursor = node.close_start
             body = []
         placed, inner = False, [c for c in body if id(c) in node.items]
