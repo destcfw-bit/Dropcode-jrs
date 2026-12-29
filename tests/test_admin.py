@@ -133,6 +133,35 @@ class AdminTest(unittest.TestCase):
         self.clock.return_value='2027-04-28'
         self.assertEqual(len(self.request('/api/state')[1]['expenses']),3)
 
+    def test_expense_edit_and_delete(self):
+        self.login()
+        image='data:image/png;base64,'+base64.b64encode(b'x').decode()
+        body=dict(name='OVH',category='سيرفر',amount='6.500',due='2026-12-18',paid='2026-12-18',recurring=True,receipt=image)
+        self.assertEqual(self.request('/api/expenses',body)[0],200)
+        self.assertEqual(self.request('/api/recurring/update',dict(id=1,name='OVH 2',category='سيرفر',amount='7',day=20))[0],200)
+        self.assertEqual(self.request('/api/recurring/update',dict(id=1,name='OVH 2',amount='7',day=32))[0],400)
+        self.clock.return_value='2027-02-28'
+        rows=self.request('/api/state')[1]['expenses']
+        self.assertEqual([(e['name'],e['amount'],e['due']) for e in rows],[('OVH',6500,'2026-12-18'),('OVH 2',7000,'2027-01-20'),('OVH 2',7000,'2027-02-20')])
+        edit=dict(id=1,name='جديد',category='أخرى',amount='8',due='2026-12-19',paid='',notes='م')
+        self.assertEqual(self.request('/api/expenses/update',edit)[0],200)
+        e=self.request('/api/state')[1]['expenses'][0]
+        self.assertEqual((e['name'],e['amount'],e['due'],e['paid'],e['receipt_id']),('جديد',8000,'2026-12-19',None,1))
+        self.assertEqual(self.request('/api/expenses/update',dict(edit,paid='2027-03-01'))[0],400)
+        self.assertEqual(self.request('/api/expenses/update',dict(edit,remove_receipt='on'))[0],200)
+        self.assertEqual(self.request('/api/receipts/1')[0],404)
+        # A deleted month stays deleted; later months still arrive.
+        self.assertEqual(self.request('/api/expenses/delete',{'id':2})[0],200)
+        self.assertEqual(self.request('/api/expenses/delete',{'id':2})[0],400)
+        self.clock.return_value='2027-03-28'
+        self.assertEqual([e['due'] for e in self.request('/api/state')[1]['expenses']],['2026-12-19','2027-02-20','2027-03-20'])
+        # Removing the repeat keeps recorded months and stops new ones.
+        self.assertEqual(self.request('/api/recurring/delete',{'id':1})[0],200)
+        self.clock.return_value='2027-05-28'
+        data=self.request('/api/state')[1]
+        self.assertEqual((len(data['expenses']),data['recurring']),(3,[]))
+        self.assertEqual(self.request('/api/expenses/delete',{'id':1},csrf=False)[0],403)
+
     def test_security_headers_and_no_directory_listing(self):
         for path in ('/','/guide','/admin/'):
             with self.client.open(self.base+path) as r:

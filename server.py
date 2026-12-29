@@ -64,6 +64,7 @@ def init():
         CREATE TABLE IF NOT EXISTS expenses(id INTEGER PRIMARY KEY,recurring_id INTEGER REFERENCES recurring(id),period TEXT,
           name TEXT NOT NULL,category TEXT,amount INTEGER NOT NULL CHECK(amount>0),due TEXT NOT NULL,paid TEXT,notes TEXT,
           receipt_id INTEGER REFERENCES receipts(id),UNIQUE(recurring_id,period));
+        CREATE TABLE IF NOT EXISTS expense_skips(recurring_id INTEGER NOT NULL REFERENCES recurring(id),period TEXT NOT NULL,PRIMARY KEY(recurring_id,period));
         ''')
         if 'billing_anchor' not in {r['name'] for r in db.execute('PRAGMA table_info(groups)')}:
             if db.execute('SELECT COUNT(*) FROM groups').fetchone()[0]:
@@ -108,7 +109,8 @@ def generate(db):
     for e in db.execute('SELECT * FROM recurring WHERE active=1').fetchall():
         for period in months(e['start'],now):
             due = due_date(period,e['day'])
-            if e['start'] <= due <= now:
+            # A month the owner deleted must not come back on the next load.
+            if e['start'] <= due <= now and not db.execute('SELECT 1 FROM expense_skips WHERE recurring_id=? AND period=?',(e['id'],period)).fetchone():
                 db.execute('INSERT OR IGNORE INTO expenses(recurring_id,period,name,category,amount,due,notes) VALUES(?,?,?,?,?,?,?)',
                            (e['id'],period,e['name'],e['category'],e['amount'],due,e['notes']))
 
@@ -159,6 +161,9 @@ def text(data,key,required=False):
     if len(value)>2000 or (required and not value):
         raise ValueError('يرجى تعبئة البيانات المطلوبة')
     return value
+
+def drop_receipt(db,rid):
+    db.execute('DELETE FROM receipts WHERE id=? AND NOT EXISTS(SELECT 1 FROM payments WHERE receipt_id=?) AND NOT EXISTS(SELECT 1 FROM expenses WHERE receipt_id=?)',(rid,rid,rid))
 
 def receipt(db,data,table='receipts'):
     value=data.get('receipt')
@@ -551,7 +556,7 @@ class Handler(SimpleHTTPRequestHandler):
             db.execute('DELETE FROM invoices WHERE group_id=?',(g['id'],))
             db.execute('DELETE FROM groups WHERE id=?',(g['id'],))
             for rid in receipts:
-                db.execute('DELETE FROM receipts WHERE id=? AND NOT EXISTS(SELECT 1 FROM payments WHERE receipt_id=?) AND NOT EXISTS(SELECT 1 FROM expenses WHERE receipt_id=?)',(rid,rid,rid))
+                drop_receipt(db,rid)
         elif path=='/api/payments':
             paid=valid_date(d['date'])
             if paid>today():
@@ -581,6 +586,44 @@ class Handler(SimpleHTTPRequestHandler):
                 (paid,receipt(db,d),int(d['id'])))
             if not cur.rowcount:
                 raise ValueError('المصروف مدفوع أو غير موجود')
+        elif path=='/api/expenses/update':
+            e=db.execute('SELECT * FROM expenses WHERE id=?',(int(d['id']),)).fetchone()
+            if not e:
+                raise ValueError('المصروف غير موجود')
+            due=valid_date(d['due'])
+            paid=valid_date(d['paid']) if d.get('paid') else None
+            if paid and paid>today():
+                raise ValueError('تاريخ الدفع لا يكون في المستقبل')
+            rid=receipt(db,d) or (None if d.get('remove_receipt') else e['receipt_id'])
+            db.execute('UPDATE expenses SET name=?,category=?,amount=?,due=?,paid=?,notes=?,receipt_id=? WHERE id=?',
+                (text(d,'name',True),text(d,'category'),amount(d['amount']),due,paid,text(d,'notes'),rid,e['id']))
+            if e['receipt_id'] and e['receipt_id']!=rid:
+                drop_receipt(db,e['receipt_id'])
+        elif path=='/api/expenses/delete':
+            e=db.execute('SELECT * FROM expenses WHERE id=?',(int(d['id']),)).fetchone()
+            if not e:
+                raise ValueError('المصروف غير موجود')
+            if e['recurring_id']:
+                db.execute('INSERT OR IGNORE INTO expense_skips VALUES(?,?)',(e['recurring_id'],e['period']))
+            db.execute('DELETE FROM expenses WHERE id=?',(e['id'],))
+            if e['receipt_id']:
+                drop_receipt(db,e['receipt_id'])
+        elif path=='/api/recurring/update':
+            day=int(d['day'])
+            if not 1<=day<=31:
+                raise ValueError('يوم الاستحقاق يكون من 1 إلى 31')
+            # Only months created from now on use the new values.
+            cur=db.execute('UPDATE recurring SET name=?,category=?,amount=?,day=?,notes=? WHERE id=?',
+                (text(d,'name',True),text(d,'category'),amount(d['amount']),day,text(d,'notes'),int(d['id'])))
+            if not cur.rowcount:
+                raise ValueError('المصروف غير موجود')
+        elif path=='/api/recurring/delete':
+            rid=int(d['id'])
+            # Months already recorded stay in the accounts as ordinary expenses.
+            db.execute('UPDATE expenses SET recurring_id=NULL,period=NULL WHERE recurring_id=?',(rid,))
+            db.execute('DELETE FROM expense_skips WHERE recurring_id=?',(rid,))
+            if not db.execute('DELETE FROM recurring WHERE id=?',(rid,)).rowcount:
+                raise ValueError('المصروف غير موجود')
         elif path=='/api/recurring/stop':
             db.execute('UPDATE recurring SET active=0 WHERE id=?',(int(d['id']),))
         elif path=='/api/site/draft':
